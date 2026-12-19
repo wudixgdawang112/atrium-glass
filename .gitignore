@@ -1,0 +1,33 @@
+# Build output
+bin/
+obj/
+native/build/
+dist/
+*.user
+*.suo
+.vs/
+.vscode/
+*.binlog
+
+# Probe screenshots of the live desktop may contain personal content
+poc/results/**/*.png
+poc/results/**/*.bmp
+
+# OS files
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Local screenshots of the live desktop (debug captures)
+devshots/
+
+# The specimen photo behind the settings previews: a copyrighted wallpaper, kept local
+assets/specimen/
+
+# MiSans (Xiaomi's licence: the font files may not be redistributed on their own).
+# Kept local; without them the interface falls back to Segoe UI Variable.
+assets/fonts/*.otf
+
+# Application logos (trademarks of their owners, outside the MIT licence).
+# Kept local; an app whose logo is missing shows its initial instead.
+assets/apps/*.png
