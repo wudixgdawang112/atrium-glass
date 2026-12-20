@@ -107,4 +107,101 @@ TEST(WinKeyTest, IntegrityAndStartMenuProcessNames)
         EXPECT_FALSE(IsSystemStartMenuProcessName(name)) << "does not misclassify non-Start-menu process name";
 }
 
+TEST(WinKeyTest, ShortcutNotifyMapping)
+{
+    constexpr unsigned kAll = WinKeyShortcutSearch | WinKeyShortcutControlCenter | WinKeyShortcutQuickLinks | WinKeyShortcutTaskView;
+    EXPECT_EQ(WinKeyShortcutNotify('S', kAll), kWinKeyNotifySearch);
+    EXPECT_EQ(WinKeyShortcutNotify('A', kAll), kWinKeyNotifyControlCenter);
+    EXPECT_EQ(WinKeyShortcutNotify('X', kAll), kWinKeyNotifyQuickLinks);
+    EXPECT_EQ(WinKeyShortcutNotify(VK_TAB, kAll), kWinKeyNotifyTaskView);
+    EXPECT_EQ(WinKeyShortcutNotify('S', 0), WPARAM(0)) << "no switch, no shortcut";
+    EXPECT_EQ(WinKeyShortcutNotify(VK_TAB, WinKeyShortcutSearch), WPARAM(0)) << "each key needs its own switch";
+    for (const DWORD vk : {DWORD('D'), DWORD('E'), DWORD('L'), DWORD('R'), DWORD(VK_SPACE), DWORD('1')})
+        EXPECT_EQ(WinKeyShortcutNotify(vk, kAll), WPARAM(0)) << "keys Atrium leaves to Windows stay native";
+}
+
+TEST(WinKeyTest, LetterShortcutsOpenTheirOwnSurface)
+{
+    constexpr unsigned kAll = WinKeyShortcutSearch | WinKeyShortcutControlCenter | WinKeyShortcutQuickLinks | WinKeyShortcutTaskView;
+    WinKeyState s;
+    auto key = [&](DWORD vk, bool down, bool winDown, unsigned shortcuts = 0, bool passThrough = false, bool modified = false, bool injected = false,
+                   bool alone = true, bool numbers = true) {
+        return StepWinKey(s, vk, down, winDown, passThrough, modified, injected, alone, numbers, shortcuts);
+    };
+
+    struct Case {
+        DWORD vk;
+        WPARAM notify;
+    };
+    for (const Case& c : {Case{'S', kWinKeyNotifySearch}, Case{'A', kWinKeyNotifyControlCenter}, Case{'X', kWinKeyNotifyQuickLinks},
+                          Case{VK_TAB, kWinKeyNotifyTaskView}}) {
+        s = {};
+        key(VK_LWIN, true, false, kAll);
+        WinKeyAction a = key(c.vk, true, true, kAll);
+        EXPECT_TRUE(a.swallow) << "the shortcut key never reaches Windows";
+        EXPECT_TRUE(a.notify) << "the shortcut opens Atrium's surface";
+        EXPECT_EQ(a.notifyParam, c.notify) << "the shortcut opens its own surface";
+
+        a = key(c.vk, true, true, kAll);
+        EXPECT_TRUE(a.swallow) << "a key repeat stays suppressed";
+        EXPECT_FALSE(a.notify) << "a key repeat does not toggle the surface again";
+
+        a = key(VK_LWIN, false, true, kAll);
+        EXPECT_TRUE(a.maskRelease) << "the Win release is masked so the native Start menu stays away";
+        EXPECT_FALSE(a.notify) << "the Win release does not open Atrium's Start menu";
+        EXPECT_TRUE(key(c.vk, false, false, kAll).swallow) << "the key release stays suppressed after Win went up";
+    }
+
+    // Releasing the letter before Win still masks the release.
+    s = {};
+    key(VK_LWIN, true, false, kAll);
+    key('S', true, true, kAll);
+    EXPECT_TRUE(key('S', false, true, kAll).swallow) << "the letter's own release stays suppressed";
+    WinKeyAction a = key(VK_LWIN, false, true, kAll);
+    EXPECT_TRUE(a.maskRelease) << "Win released after the letter still masks the native menu";
+    EXPECT_FALSE(a.notify) << "and does not open Atrium's Start menu";
+}
+
+TEST(WinKeyTest, LetterShortcutsYieldToEveryPassThrough)
+{
+    constexpr unsigned kAll = WinKeyShortcutSearch | WinKeyShortcutControlCenter | WinKeyShortcutQuickLinks | WinKeyShortcutTaskView;
+    WinKeyState s;
+    auto key = [&](DWORD vk, bool down, bool winDown, unsigned shortcuts = 0, bool passThrough = false, bool modified = false, bool injected = false,
+                   bool alone = true, bool numbers = true) {
+        return StepWinKey(s, vk, down, winDown, passThrough, modified, injected, alone, numbers, shortcuts);
+    };
+
+    s = {};
+    key(VK_LWIN, true, false, 0);
+    EXPECT_TRUE(Passed(key('S', true, true, 0))) << "without the switch the chord reaches Windows";
+
+    s = {};
+    key(VK_LWIN, true, false, kAll);
+    EXPECT_TRUE(Passed(key('S', true, true, kAll, false, true))) << "a modifier leaves the chord to Windows";
+
+    s = {};
+    key(VK_LWIN, true, false, kAll, true);
+    EXPECT_TRUE(Passed(key('S', true, true, kAll, true))) << "a higher integrity window receives the native chord";
+
+    s = {};
+    key(VK_LWIN, true, false, kAll);
+    EXPECT_TRUE(Passed(key('S', true, true, kAll, false, false, true))) << "an injected key is not a shortcut";
+
+    // The standalone hook keeps them working while solo Win and Win + digits are both off.
+    s = {};
+    key(VK_LWIN, true, false, kAll, false, false, false, false, false);
+    WinKeyAction a = key('S', true, true, kAll, false, false, false, false, false);
+    EXPECT_TRUE(a.swallow) << "the shortcut works with solo Win and digits off";
+    EXPECT_EQ(a.notifyParam, kWinKeyNotifySearch);
+
+    // Only the enabled switches are taken over.
+    s = {};
+    key(VK_LWIN, true, false, WinKeyShortcutSearch);
+    a = key('S', true, true, WinKeyShortcutSearch);
+    EXPECT_TRUE(a.notify) << "the enabled switch takes its key";
+    s = {};
+    key(VK_LWIN, true, false, WinKeyShortcutSearch);
+    EXPECT_TRUE(Passed(key('A', true, true, WinKeyShortcutSearch))) << "a switch that is off leaves its key to Windows";
+}
+
 } // namespace

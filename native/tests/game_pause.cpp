@@ -115,6 +115,10 @@ TEST(GamePauseTest, EffectiveSettingsSuspendsOverlaysAndHooksWithoutMutatingUser
     user.hideBanners = true;
     user.winKeyStart = true;
     user.winNumbers = true;
+    user.winKeySearch = true;
+    user.winKeyControlCenter = true;
+    user.winKeyQuickLinks = true;
+    user.winKeyTaskView = true;
     user.windowPeek = true;
     user.genieMinimize = true;
     user.imeStatus = true;
@@ -128,6 +132,10 @@ TEST(GamePauseTest, EffectiveSettingsSuspendsOverlaysAndHooksWithoutMutatingUser
     EXPECT_TRUE(active.bar);
     EXPECT_TRUE(active.hideTaskbar);
     EXPECT_TRUE(active.winKeyStart);
+    EXPECT_TRUE(active.winKeySearch);
+    EXPECT_TRUE(active.winKeyControlCenter);
+    EXPECT_TRUE(active.winKeyQuickLinks);
+    EXPECT_TRUE(active.winKeyTaskView);
     EXPECT_TRUE(active.trayHost);
     EXPECT_TRUE(active.showNowPlaying);
 
@@ -141,6 +149,10 @@ TEST(GamePauseTest, EffectiveSettingsSuspendsOverlaysAndHooksWithoutMutatingUser
     EXPECT_FALSE(paused.hideBanners);
     EXPECT_FALSE(paused.winKeyStart);
     EXPECT_FALSE(paused.winNumbers);
+    EXPECT_FALSE(paused.winKeySearch);
+    EXPECT_FALSE(paused.winKeyControlCenter);
+    EXPECT_FALSE(paused.winKeyQuickLinks);
+    EXPECT_FALSE(paused.winKeyTaskView);
     EXPECT_FALSE(paused.windowPeek);
     EXPECT_FALSE(paused.genieMinimize);
     EXPECT_FALSE(paused.imeStatus);

@@ -13,6 +13,7 @@ Please review this page before opening an issue. Most questions about auto-hide 
 - [5. Atrium is invisible in remote desktop/recording, or glass only shows static wallpaper](#5-atrium-is-invisible-in-remote-desktoprecording-or-glass-only-shows-static-wallpaper)
 - [6. Privileges, optional services, and clean uninstall](#6-privileges-optional-services-and-clean-uninstall)
 - [7. Still need to report a bug? What to include](#7-still-need-to-report-a-bug-what-to-include)
+- [8. Windows notifications do not show as Atrium cards, or clicking a card does nothing?](#8-windows-notifications-do-not-show-as-atrium-cards-or-clicking-a-card-does-nothing)
 
 ---
 
@@ -50,7 +51,7 @@ In **Settings › Taskbar › Visibility** and **Settings › Menu bar › Visib
 
 - **Full native tray interaction is supported**: Atrium supports **left-click, double-click, middle-click, and right-click context menus**, matching Windows' native tray behavior. The tray panel width also adapts automatically between **4 and 6 columns** based on icon count (for example, 5–6 icons form a single 5–6 column row, 7–8 icons split evenly into 2×4).
 - **Check "Host tray icons"**: Ensure **Host tray icons** is enabled in Settings. If an app was launched before Atrium started, restart Atrium or reopen that app so it registers with Atrium's tray host.
-- **Elevated apps (UIPI)**: If a tray app runs as Administrator while Atrium runs unelevated, Windows UIPI blocks standard-privilege messages to it. Run both at the same privilege level (or enable Atrium's administrator mode).
+- **Elevated apps (UIPI)**: If a tray app runs as Administrator while Atrium runs unelevated, Windows UIPI blocks standard-privilege messages to it. Atrium then logs `refused ... UIPI` and falls back to the Explorer tray read-back click path; if that path also fails, it opens the system tray or shows "Windows notification area is unavailable" as before. Run both at the same privilege level (or enable Atrium's administrator mode under Settings › System; this raises a UAC prompt).
 
 ---
 
@@ -111,3 +112,16 @@ If your issue is not covered above, please use the Bug Report template and inclu
 2. **Crash dump (only on crash)**: Zip the matching `crash-*.dmp` from the same folder and attach it (review for sensitive memory content before posting publicly).
 3. **Screenshot or short video**: Essential for layout, color, glass, flicker, or animation issues.
 4. **System details**: Atrium version (Settings › About), Windows version (`Win + R` › `winver` second line), plus monitor resolution, scale, HDR state, and GPU model.
+
+---
+
+## 8. Windows notifications do not show as Atrium cards, or clicking a card does nothing?
+
+Atrium reads other apps' Toast notifications through Windows' `UserNotificationListener`, so it needs **notification access in the Windows privacy settings**:
+
+1. Open **Windows Settings › Privacy & security › Notifications** and make sure "Allow apps to access your notifications" is on.
+2. Check that "Show Windows notifications" is enabled in Atrium's settings; WeChat, QQ, Feishu, WeCom and DingTalk each have their own switch.
+3. When access is not granted, Atrium shows a notice card once at startup (the card itself is clickable and opens the Windows notification privacy page) and does not repeat it. The background check interval backs off from 30 seconds to 5 minutes, and it recovers automatically within a few minutes of granting access, with no Atrium restart. `core.log` records `listener: access Denied/Unspecified`, access state changes, and `access Allowed` after recovery.
+4. Only Toast notifications are supported, not tiles; dynamic or animated content is taken from the notification snapshot.
+
+If access is granted but no cards appear, attach `core.log` when reporting. System banners still appear by default unless you enable "Hide system notification banners" in Atrium (that switch only takes effect when notification access is Allowed).
