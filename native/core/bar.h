@@ -115,8 +115,13 @@ public:
         Publish(false);
     }
     void OnTaskbarCreated();
-    bool DesktopBackdropPaused() const { return desktopBackdropPaused_.load(std::memory_order_acquire); }
+    bool DesktopBackdropPaused() const
+    {
+        return desktopBackdropPaused_.load(std::memory_order_acquire) || gamePauseBackdropPaused_.load(std::memory_order_acquire);
+    }
     void SetDesktopBackdropPaused(bool paused);
+    // Game pause state held separately from the cover scan so neither overwrites the other.
+    void SetGamePauseBackdropPaused(bool paused);
     bool RendererSuspended() const { return rendererSuspended_.load(std::memory_order_acquire); }
     // UI thread. While suspended for a game the render thread releases the glass renderer's GPU
     // allocations once and idles; the D3D11 device and the thread stay alive. Resuming wakes the
@@ -504,6 +509,7 @@ private:
     std::atomic<bool> captureVisible_{false}; // Atrium's windows show in screenshots (render thread)
     bool captureDesynced_ = false;            // UI timed out confirming capture exclusion (render thread)
     std::atomic<bool> desktopBackdropPaused_{false};
+    std::atomic<bool> gamePauseBackdropPaused_{false}; // set by the app's pause state, kept across cover scans
     std::atomic<bool> rendererSuspended_{false}; // game pause: renderer GPU allocations let go (render thread)
     std::atomic<ULONGLONG> renderBeat_{0};    // the render thread's latest pass (GetTickCount64), 0 while it rests
     bool renderHangReported_ = false;

@@ -51,7 +51,10 @@ public:
     // "desktop", "wallpaper" or "off" (no widgets: nothing runs); takes the
     // newest frame or picture. Cheap when nothing changed.
     void Update(const std::wstring& mode);
-    // Pauses or resumes active WGC/wallpaper capture while preserving any cached texture.
+    // Pauses or resumes consuming the desktop picture. The desktop capture session and its last
+    // frame stay alive while paused: tearing the Windows.Graphics.Capture frame pool down and
+    // building a new one on every resume leaks a full-desktop surface per cycle, and the kept
+    // picture restores the widgets at once. The wallpaper worker still stops while paused.
     void SetPaused(bool paused);
     bool Paused() const { return paused_; }
     bool Pending() const;

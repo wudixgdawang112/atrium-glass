@@ -307,6 +307,12 @@ void Bar::SetDesktopBackdropPaused(bool paused)
         WakeRender();
 }
 
+void Bar::SetGamePauseBackdropPaused(bool paused)
+{
+    if (gamePauseBackdropPaused_.exchange(paused, std::memory_order_acq_rel) != paused)
+        WakeRender();
+}
+
 void Bar::SetRendererSuspended(bool suspended)
 {
     if (rendererSuspended_.exchange(suspended, std::memory_order_acq_rel) != suspended)

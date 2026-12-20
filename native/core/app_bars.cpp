@@ -532,7 +532,7 @@ void SyncDesktopBackdropPause()
     if (!g_app.bar || !g_app.displaysReady)
         return;
     const bool paused = g_app.gamePause.paused || AnyDisplayGameInFront();
-    ForBars([paused](Bar& bar) { bar.SetDesktopBackdropPaused(paused); });
+    ForBars([paused](Bar& bar) { bar.SetGamePauseBackdropPaused(paused); });
 }
 
 // Paused for a game, each bar lets go of the GPU memory behind its glass (backdrop ROI, presented
@@ -595,6 +595,9 @@ void SyncGamePause(bool manualResume, bool fromTimer, const std::vector<TaskItem
     ScopedFlag updating(g_app.gamePauseUpdating);
     if (step.action == GamePauseAction::EnterPause) {
         Log(L"game-pause: pausing Atrium for game pid %lu", static_cast<unsigned long>(g_app.gamePause.gamePid));
+        // Pause the desktop widgets' capture before their panels go away: with no widget left the
+        // renderer would otherwise stop the capture, and rebuilding it on resume leaks GPU memory.
+        SyncDesktopBackdropPause();
         PrepareForGamePauseTransition();
         ApplyEffectiveSettings(EffectiveSettingsForRuntime(g_app.userSettings, g_app.gamePause), false);
     } else {
@@ -658,6 +661,7 @@ void ApplySettings(const Settings& s)
     const GamePauseStep step = StepAndWatchGamePause(false, false);
     if (step.action == GamePauseAction::EnterPause) {
         Log(L"game-pause: pausing Atrium for game pid %lu", static_cast<unsigned long>(g_app.gamePause.gamePid));
+        SyncDesktopBackdropPause(); // before the widget panels go away, as in SyncGamePause
         PrepareForGamePauseTransition();
     } else if (step.action == GamePauseAction::ExitPause) {
         Log(L"game-pause: resuming Atrium (settings)");

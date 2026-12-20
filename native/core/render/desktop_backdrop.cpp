@@ -229,7 +229,8 @@ void DesktopBackdrop::SetPaused(bool paused)
         return;
     paused_ = paused;
     if (paused_) {
-        StopCapture();
+        // Keep the capture session and its held frame: recreating the capture frame pool on
+        // every resume leaks GPU memory, and the held frame is the picture widgets show again.
         StopWallpaper();
     } else {
         retryMs_ = 0;
@@ -249,6 +250,8 @@ bool DesktopBackdrop::Pending() const
 void DesktopBackdrop::Update(const std::wstring& mode)
 {
     ReclaimRetired();
+    if (paused_)
+        return; // keep the capture session, mode and cached picture for an instant resume
     const std::wstring want = mode == L"wallpaper" || mode == L"off" ? mode : L"desktop";
     if (want != mode_) {
         StopCapture();
