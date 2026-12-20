@@ -64,7 +64,7 @@ inline bool IsGameEngineClass(std::wstring_view className)
             continue;
         bool same = true;
         for (size_t i = 0; i < game.size() && same; ++i)
-            same = lower(className[i]) == game[i];
+            same = lower(className[i]) == lower(game[i]);
         if (same)
             return true;
     }

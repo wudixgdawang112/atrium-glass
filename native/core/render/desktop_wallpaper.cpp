@@ -332,10 +332,12 @@ void WallpaperCapture::SetPaused(bool paused)
     if (paused == paused_)
         return;
     paused_ = paused;
-    if (paused_) {
-        wallpaper_.Update(L"off");
+    // Keep the desktop capture session across a pause: tearing its frame pool down and rebuilding it
+    // on every resume leaks a full-desktop surface. Only the wallpaper worker stops, and the kept
+    // picture is copied again on resume.
+    wallpaper_.SetPaused(paused);
+    if (paused_)
         version_ = 0;
-    }
 }
 
 ID3D11Texture2D* WallpaperCapture::Acquire()

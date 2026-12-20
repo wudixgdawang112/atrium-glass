@@ -221,6 +221,77 @@ TEST(GamePauseTest, ExcludesStoreLaunchersWhileRecognizingStoreGames)
     EXPECT_TRUE(IsStoreGamePath(LR"(C:\XboxGames\Halo Infinite\Content\game.exe)"));
 }
 
+TEST(GamePauseTest, EngineWindowClassesMatchRegardlessOfCase)
+{
+    const wchar_t* classes[] = {L"UnityWndClass", L"UnrealWindow", L"RiotWindowClass", L"Valve001", L"SDL_app", L"GLFW30", L"LWJGL"};
+    const auto asciiLower = [](std::wstring_view s) {
+        std::wstring out(s);
+        for (wchar_t& c : out)
+            if (c >= L'A' && c <= L'Z')
+                c = wchar_t(c + (L'a' - L'A'));
+        return out;
+    };
+    const auto asciiUpper = [](std::wstring_view s) {
+        std::wstring out(s);
+        for (wchar_t& c : out)
+            if (c >= L'a' && c <= L'z')
+                c = wchar_t(c - (L'a' - L'A'));
+        return out;
+    };
+    for (const wchar_t* name : classes) {
+        EXPECT_TRUE(IsGameEngineClass(name)) << name;
+        EXPECT_TRUE(IsGameEngineClass(asciiLower(name))) << name;
+        EXPECT_TRUE(IsGameEngineClass(asciiUpper(name))) << name;
+    }
+    EXPECT_FALSE(IsGameEngineClass(L""));
+    EXPECT_FALSE(IsGameEngineClass(L"UnityWndClas"));
+    EXPECT_FALSE(IsGameEngineClass(L"UnityWndClassX"));
+    EXPECT_FALSE(IsGameEngineClass(L"Chrome_WidgetWin_1"));
+    EXPECT_FALSE(IsGameEngineClass(L"Progman"));
+    EXPECT_FALSE(IsGameEngineClass(L"Shell_TrayWnd"));
+}
+
+TEST(GamePauseTest, BorderlessFullscreenRequiresMonitorBoundsAndNoFrame)
+{
+    const RECT monitor{0, 0, 1920, 1080};
+    EXPECT_TRUE(IsBorderlessFullscreenBounds(monitor, monitor, WS_POPUP));
+    EXPECT_TRUE(IsBorderlessFullscreenBounds(RECT{0, 0, 2560, 1440}, monitor, WS_POPUP));
+    EXPECT_FALSE(IsBorderlessFullscreenBounds(monitor, monitor, WS_POPUP | WS_CAPTION));
+    EXPECT_FALSE(IsBorderlessFullscreenBounds(monitor, monitor, WS_POPUP | WS_THICKFRAME));
+    EXPECT_FALSE(IsBorderlessFullscreenBounds(monitor, monitor, WS_OVERLAPPEDWINDOW));
+    EXPECT_FALSE(IsBorderlessFullscreenBounds(RECT{0, 0, 1920, 1040}, monitor, WS_POPUP));
+    EXPECT_FALSE(IsBorderlessFullscreenBounds(RECT{100, 100, 1820, 980}, monitor, WS_POPUP));
+}
+
+TEST(GamePauseTest, NonGameFullscreenProcessesAreExcludedByStem)
+{
+    EXPECT_TRUE(IsNonGameFullscreenProcess(L"chrome"));
+    EXPECT_TRUE(IsNonGameFullscreenProcess(L"chrome.exe"));
+    EXPECT_TRUE(IsNonGameFullscreenProcess(L"c:\\program files\\google\\chrome\\chrome.exe"));
+    EXPECT_TRUE(IsNonGameFullscreenProcess(L"d:\\apps\\vlc.exe"));
+    EXPECT_TRUE(IsNonGameFullscreenProcess(L"c:\\program files\\microsoft office\\root\\office16\\powerpnt.exe"));
+    EXPECT_TRUE(IsNonGameFullscreenProcess(L"c:\\windows\\system32\\zoom.exe"));
+    EXPECT_FALSE(IsNonGameFullscreenProcess(L""));
+    EXPECT_FALSE(IsNonGameFullscreenProcess(L"d:\\game\\public\\steam.exe"));
+    EXPECT_FALSE(IsNonGameFullscreenProcess(L"d:\\games\\mygame\\mygame.exe"));
+    EXPECT_FALSE(IsNonGameFullscreenProcess(L"chrome_helper.exe"));
+}
+
+TEST(GamePauseTest, BorderlessGameFullscreenCombinesClassBoundsAndProcess)
+{
+    const RECT monitor{0, 0, 1920, 1080};
+    EXPECT_TRUE(IsBorderlessGameFullscreen(monitor, monitor, WS_POPUP, L"UnityWndClass", false));
+    EXPECT_TRUE(IsBorderlessGameFullscreen(monitor, monitor, WS_POPUP, L"unitywndclass", false));
+    EXPECT_TRUE(IsBorderlessGameFullscreen(monitor, monitor, WS_POPUP, L"UNITYWNDCLASS", false));
+    EXPECT_TRUE(IsBorderlessGameFullscreen(monitor, monitor, WS_POPUP, L"UnrealWindow", false));
+    EXPECT_FALSE(IsBorderlessGameFullscreen(monitor, monitor, WS_POPUP, L"UnityWndClass", true));
+    EXPECT_FALSE(IsBorderlessGameFullscreen(monitor, monitor, WS_POPUP, L"Chrome_WidgetWin_1", false));
+    EXPECT_FALSE(IsBorderlessGameFullscreen(monitor, monitor, WS_POPUP | WS_CAPTION, L"UnityWndClass", false));
+    EXPECT_FALSE(IsBorderlessGameFullscreen(monitor, monitor, WS_POPUP | WS_THICKFRAME, L"UnityWndClass", false));
+    EXPECT_FALSE(IsBorderlessGameFullscreen(RECT{0, 0, 1280, 720}, monitor, WS_POPUP, L"UnityWndClass", false));
+    EXPECT_FALSE(IsBorderlessGameFullscreen(monitor, monitor, WS_POPUP, L"", false));
+}
+
 TEST(GamePauseTest, DeniedGamePidPollingThrottlesOutsideTimerTicks)
 {
     GameWatchPollState poll{4242u, 10000};

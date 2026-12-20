@@ -263,11 +263,6 @@ void DesktopBackdrop::Update(const std::wstring& mode)
         consecutiveProgmanFailures_ = 0;
         lastLoggedFail_ = {};
     }
-    if (paused_) {
-        StopCapture();
-        StopWallpaper();
-        return;
-    }
     if (mode_ == L"wallpaper" && !wallpaper_)
         StartWallpaper();
     if (mode_ == L"desktop")
