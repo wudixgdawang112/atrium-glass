@@ -225,6 +225,7 @@ internal sealed partial class BarSettings
     public bool RemoteVisible { get; set; }            // remote-control apps see Atrium; the glass shows the wallpaper
     public bool RemoteAuto { get; set; } = true;
     public bool PauseDuringGames { get; set; } = true; // suspend Atrium while a game runs; resume when it exits
+    public bool RememberGames { get; set; }            // add detected games to StageExcluded automatically; off by default
     public bool WinKeyStart { get; set; } = true;      // the Windows key alone opens Atrium's start menu
     public bool WinNumbers { get; set; }               // Win + 1..9, 0 open the bar's apps
     public bool WinKeySearch { get; set; } = true;         // Win + S opens Atrium's Spotlight search
@@ -396,6 +397,7 @@ internal sealed partial class BarSettings
         HideTaskbar == o.HideTaskbar && HideTaskbarKeepWindow == o.HideTaskbarKeepWindow && GenieMinimize == o.GenieMinimize && GenieSpeed == o.GenieSpeed &&
         WindowPeek == o.WindowPeek && HideBanners == o.HideBanners &&
         RemoteVisible == o.RemoteVisible && RemoteAuto == o.RemoteAuto && PauseDuringGames == o.PauseDuringGames &&
+        RememberGames == o.RememberGames &&
         WinKeyStart == o.WinKeyStart && WinNumbers == o.WinNumbers &&
         WinKeySearch == o.WinKeySearch && WinKeyControlCenter == o.WinKeyControlCenter &&
         WinKeyQuickLinks == o.WinKeyQuickLinks && WinKeyTaskView == o.WinKeyTaskView &&

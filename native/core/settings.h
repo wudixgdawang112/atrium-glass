@@ -259,6 +259,9 @@ struct Settings {
     bool remoteVisible = false;      // remote-control apps see Atrium; the glass shows the wallpaper
     bool remoteAuto = true; // recognize RustDesk and UU unless forced on
     bool pauseDuringGames = true;    // suspend Atrium while a game runs; resume when it exits
+    // Whether a detected game joins stageExcluded automatically, so Stage Manager and game pause
+    // know it by path next time. Off by default: a misdetected full-screen app would stay excluded from then on.
+    bool rememberGames = false;
     bool startOnLogin = true;        // independent of starting/stopping the current session
     std::wstring startupMode = L"run"; // run (HKCU Run entry) | task (Task Scheduler logon task)
     bool autoUpdate = false;         // check GitHub releases on startup and periodically; off by default: an update from the upstream repository would replace this tree's own build

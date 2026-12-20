@@ -3,6 +3,8 @@
 // hidden apps, and optional per-category ordering/folders/pins/exclusions.
 #pragma once
 
+#include "desktop_shortcut.h"
+
 #include <cwctype>
 #include <string>
 #include <string_view>
@@ -50,6 +52,8 @@ struct LaunchpadCustomApp {
     std::wstring args;    // resolved shortcut arguments
     std::wstring aumid;   // resolved AppUserModelId
     std::wstring workDir; // resolved working directory
+    std::wstring iconPath; // .url icon resource (that file no longer exists once imported)
+    int iconIndex = 0;
 };
 
 struct LaunchpadCategory {
@@ -61,6 +65,18 @@ struct LaunchpadCategory {
     std::vector<std::wstring> pinned;     // app IDs manually added to this category
     std::vector<std::wstring> excluded;   // app IDs manually removed from this preset category
 };
+
+// A desktop shortcut imported into Launchpad: its resolved target is the custom app's id and path
+// (the .lnk itself is moved to the Recycle Bin), and its arguments, AUMID and start folder are kept.
+inline LaunchpadCustomApp LaunchpadCustomAppFromShortcut(const desktop_shortcut::ShortcutInfo& info)
+{
+    LaunchpadCustomApp app{info.target, info.name, info.target, info.arguments, info.aumid, info.workingDirectory};
+    if (desktop_shortcut::HasUrlExtension(info.path)) {
+        app.iconPath = info.iconPath;
+        app.iconIndex = info.iconIndex;
+    }
+    return app;
+}
 
 struct LaunchpadLayout {
     std::vector<std::wstring> order;

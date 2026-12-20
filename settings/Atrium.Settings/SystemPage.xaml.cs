@@ -65,6 +65,7 @@ public sealed partial class SystemPage : UserControl
         (s.RemoteVisible ? RemoteAlways : s.RemoteAuto ? RemoteAuto : RemoteOff).IsChecked = true;
         RefreshRemoteNote(s.TrayHost);
         PauseDuringGamesSwitch.IsOn = s.PauseDuringGames;
+        RememberGamesSwitch.IsOn = s.RememberGames;
         StartupSwitch.IsOn = s.StartOnLogin;
         UpdateStartupMethodState(s);
 
@@ -243,5 +244,6 @@ public sealed partial class SystemPage : UserControl
         });
     }
     private void OnPauseDuringGamesToggled(object sender, RoutedEventArgs e) => Apply(s => s.PauseDuringGames = PauseDuringGamesSwitch.IsOn);
+    private void OnRememberGamesToggled(object sender, RoutedEventArgs e) => Apply(s => s.RememberGames = RememberGamesSwitch.IsOn);
     private void OnAdminActionClicked(object sender, RoutedEventArgs e) => AdminActionClicked?.Invoke(sender, e);
 }

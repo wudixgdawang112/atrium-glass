@@ -347,6 +347,13 @@ foreach (var edit in new Action<BarSettings>[]
     edit(changed);
     Require(!settings.SameAs(changed), "Every display preference must participate in the Save/Revert dirty state.");
 }
+var rememberGamesOn = BarSettings.FromJson(JsonNode.Parse("""{"rememberGames":true}""")!.AsObject(), new());
+Require(!new BarSettings().RememberGames && !BarSettings.FromJson([], new()).RememberGames &&
+        rememberGamesOn.RememberGames && BarSettings.FromJson(rememberGamesOn.ToJson(), new()).RememberGames &&
+        BarSettings.FromJson([], rememberGamesOn).RememberGames &&
+        BarSettings.FromJson(JsonNode.Parse("""{"rememberGames":"bad"}""")!.AsObject(), rememberGamesOn).RememberGames &&
+        !new BarSettings().SameAs(rememberGamesOn),
+    "RememberGames must default false and survive round trips, partial updates, malformed values, and dirty tracking.");
 var autoUpdateOn = BarSettings.FromJson(JsonNode.Parse("""{"autoUpdate":true}""")!.AsObject(), new());
 Require(!new BarSettings().AutoUpdate && !BarSettings.FromJson([], new()).AutoUpdate &&
         autoUpdateOn.AutoUpdate && BarSettings.FromJson(autoUpdateOn.ToJson(), new()).AutoUpdate &&

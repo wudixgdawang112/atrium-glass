@@ -15,6 +15,7 @@
 #include "settings.h"
 #include "settings_server.h"
 #include "shell/app_registration.h"
+#include "shell/desktop_shortcut.h"
 #include "shell/system_chrome.h"
 #include "shell/task_model.h"
 #include "shell/tray_model.h"
@@ -102,6 +103,12 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int)
     auto* startupArguments = CommandLineToArgvW(GetCommandLineW(), &argumentCount);
     std::vector<std::wstring> args(startupArguments, startupArguments + (startupArguments ? argumentCount : 0));
     LocalFree(static_cast<HLOCAL>(startupArguments));
+    // The elevated copy of this executable that UndoByToken starts for folders this process cannot
+    // write to (the public desktop): restore the manifest it was given and leave before the host starts.
+    if (args.size() == 3 && args[1] == L"--restore-desktop-shortcuts") {
+        winrt::init_apartment(winrt::apartment_type::single_threaded);
+        return desktop_shortcut::RunUndoHelper(args[2]);
+    }
     const atrium::CoreLaunchOptions launch = atrium::ParseCoreLaunchOptions(args);
     g_app.readyEvent = launch.readyEvent;
     if (const std::optional<int> code = HandleLaunchCommand(launch, instance))

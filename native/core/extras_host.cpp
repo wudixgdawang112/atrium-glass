@@ -213,6 +213,10 @@ void ExtrasHost::ConfigureBar(Bar& bar)
 {
     bar.SetMusic(feed_, musicShown_, MusicTip());
     bar.onExtraClick = [this, &bar](const std::wstring& key, RECT entry) { Click(bar, key, entry); };
+    bar.previewLaunchpadDrop = [this](const std::vector<std::wstring>& files) { return launchpad_.PreviewShortcutFilesDrop(files); };
+    bar.onDropLaunchpadShortcuts = [this](const std::vector<std::wstring>& files, desktop_shortcut::ShortcutDropKind) {
+        return launchpad_.ImportShortcutFilesFromBar(files);
+    };
     bar.onTuckChanged = [this] { UpdateSampling(); };
 }
 

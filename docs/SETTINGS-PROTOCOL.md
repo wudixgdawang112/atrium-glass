@@ -175,6 +175,7 @@
 | `remoteVisible` | bool | | false | 始终开启远控兼容，优先于自动模式。两项均关闭时保留原生采集。 |
 | `remoteAuto` | bool | | true | 自动识别 RustDesk（需接管托盘且图标可见）与 UU 远程（窗口特征）。任一匹配即开启兼容，全部断开约 5 秒后恢复。读取旧版时合并 rustDeskAuto 和 uuAuto。运行状态不回写。 |
 | `pauseDuringGames` | bool | | true | “游戏期间暂停 Atrium”：检测到正在运行的已识别游戏（全屏 Direct3D 或已识别的游戏窗口）时自动挂起 Atrium 的任务栏、顶部菜单栏、Stage、小组件、正在播放监听、系统托盘接管（`trayHost`）、Windows 键接管与通知拦截并恢复 Windows 原生任务栏与横幅；在游戏进程退出（或从托盘菜单手动恢复）后自动重新启用 |
+| `rememberGames` | bool | | false | 是否把识别到的游戏自动写入 `stageExcluded`（台前调度的排除列表，按路径也被当作已知游戏，用于游戏期间暂停等）；开启后每次识别到游戏时写入并记日志，用户删除的条目在游戏下次运行时重新加入。默认关闭：只识别不保存，误判的全屏应用不会被永久记住 |
 | `winNumbers` | bool | | false | Win + 1…9、0 打开栏上第 1…10 个应用，和点按它一样（没开就启动，开着就切换过去）。与 `winKeyStart` 共用同一个键盘钩子；只开这一项时，单独按 Win 仍交给 Windows。带 Shift、Ctrl、Alt 的组合照常交给 Windows。需要打开 `bar` |
 | `winKeySearch` | bool | | true | Win + S 打开 Atrium 的聚焦搜索，而不是 Windows 搜索 |
 | `winKeyControlCenter` | bool | | true | Win + A 打开 Atrium 的控制中心，而不是 Windows 快捷设置 |

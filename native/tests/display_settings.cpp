@@ -523,6 +523,14 @@ TEST(DisplaySettingsTest, SettingsNormalization)
     EXPECT_TRUE(Settings::FromJson(updateOn.ToJson(), Settings{}, parsed) && parsed.autoUpdate) << "autoUpdate true persists across round trip";
     EXPECT_TRUE(Settings::FromJson(LR"({"autoUpdate":"bad"})", updateOn, parsed) && parsed.autoUpdate) << "malformed autoUpdate retains current value";
 
+    Settings rememberOn;
+    rememberOn.rememberGames = true;
+    EXPECT_TRUE(!Settings{}.rememberGames && Settings::FromJson(LR"({})", Settings{}, parsed) && !parsed.rememberGames)
+        << "rememberGames defaults to false";
+    EXPECT_TRUE(Settings::FromJson(LR"({"rememberGames":true})", Settings{}, parsed) && parsed.rememberGames) << "rememberGames true parses";
+    EXPECT_TRUE(Settings::FromJson(rememberOn.ToJson(), Settings{}, parsed) && parsed.rememberGames) << "rememberGames true persists across round trip";
+    EXPECT_TRUE(Settings::FromJson(LR"({"rememberGames":"bad"})", rememberOn, parsed) && parsed.rememberGames) << "malformed rememberGames retains current value";
+
     Settings taskStartup;
     taskStartup.startupMode = L"task";
     EXPECT_TRUE(Settings{}.startupMode == L"run" && Settings::FromJson(LR"({})", Settings{}, parsed) && parsed.startupMode == L"run")

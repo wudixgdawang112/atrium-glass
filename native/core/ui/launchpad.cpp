@@ -49,14 +49,18 @@ Launchpad::Launchpad(HINSTANCE instance, AppCatalog& catalog)
             Close(false);
     };
     searchField_.onChanged = [this] { Filter(); };
+    RegisterDropTarget();
 }
 
 Launchpad::~Launchpad()
 {
+    UnregisterDropTarget();
     if (alive_)
         *alive_ = false;
     if (dialogState_)
         *dialogState_ = false;
+    if (mouseButtonToken_ > 0)
+        KeyboardHook::Instance().RemoveMouseHandler(std::exchange(mouseButtonToken_, 0));
     if (mouseWatcherToken_ > 0)
         KeyboardHook::Instance().RemoveMouseDownWatcher(std::exchange(mouseWatcherToken_, 0));
     if (auto done = std::exchange(pickDone_, {}))
@@ -71,6 +75,7 @@ void Launchpad::Open(RECT work, HWND previous)
         done(std::nullopt);
     previous_ = previous;
     layout_ = LoadLaunchpadLayout();
+    layoutLoaded_ = true;
     if (!layout_.categoriesInitialized)
         layout_.categories = DefaultLaunchpadCategories();
     activeCategory_ = kAllCategoryId;
@@ -113,6 +118,12 @@ void Launchpad::Open(RECT work, HWND previous)
     tipRect_ = {};
     down_ = dragging_ = closing_ = launched_ = false;
     wheel_ = 0;
+    externalDrop_ = {};
+    externalAllowed_ = 0;
+    pendingImportConfirm_ = false;
+    outsideClosePending_ = false;
+    externalPointerDown_ = false;
+    KillTimer(surface_.Hwnd(), kOutsideCloseTimer);
     states_.Clear();
     KillTimer(surface_.Hwnd(), kCloseTimer);
     openedMs_ = lastPaint_ = revealedMs_ = ClockMs();
@@ -122,6 +133,8 @@ void Launchpad::Open(RECT work, HWND previous)
     surface_.SetRadius(Radius());
     surface_.SetRegion({}); // Restore the full sheet before it becomes interactive.
     surface_.Show(rect, true, POINT{cx, cy}, false);
+    if (mouseButtonToken_ <= 0)
+        mouseButtonToken_ = KeyboardHook::Instance().AddMouseHandler(&Launchpad::OutsideMouseButton, this);
     if (mouseWatcherToken_ <= 0)
         mouseWatcherToken_ = KeyboardHook::Instance().AddMouseDownWatcher(surface_.Hwnd(), kOutsideClickMsg);
     UpdatePageTargets(false);
@@ -173,13 +186,19 @@ std::vector<CatalogApp> Launchpad::LaunchableApps() const
                 apps.push_back(app);
     // As on macOS: Windows' own first, then the apps in the order they came (by name among equals).
     std::ranges::stable_sort(apps, {}, &CatalogApp::installed);
+    std::vector<AppCatalog::CustomIconResource> iconResources;
     for (const LaunchpadCustomApp& custom : layout_.customApps) {
         if (custom.path.empty())
             continue;
         if (std::ranges::any_of(apps, [&](const CatalogApp& a) { return SameLaunchpadId(a.id, custom.path); }))
             continue;
-        apps.push_back(BuildCachedCustomCatalogApp(custom.path, custom.name, custom.target, custom.args, custom.aumid, custom.workDir));
+        const CatalogApp built =
+            BuildCachedCustomCatalogApp(custom.path, custom.name, custom.target, custom.args, custom.aumid, custom.workDir, custom.iconPath, custom.iconIndex);
+        if (!built.iconPath.empty())
+            iconResources.push_back({built.id, built.iconPath, built.iconIndex});
+        apps.push_back(built);
     }
+    catalog_.SetCustomIconResources(std::move(iconResources));
     return apps;
 }
 
@@ -213,6 +232,7 @@ void Launchpad::Prewarm(RECT work)
     if (surface_.Visible() || !catalog_.Loaded())
         return;
     layout_ = LoadLaunchpadLayout();
+    layoutLoaded_ = true;
     if (!layout_.categoriesInitialized)
         layout_.categories = DefaultLaunchpadCategories();
     activeCategory_ = kAllCategoryId;
@@ -245,11 +265,17 @@ void Launchpad::Close(bool launched)
     }
     closing_ = true;
     launched_ = launched;
+    if (mouseButtonToken_ > 0)
+        KeyboardHook::Instance().RemoveMouseHandler(std::exchange(mouseButtonToken_, 0));
     if (mouseWatcherToken_ > 0)
         KeyboardHook::Instance().RemoveMouseDownWatcher(std::exchange(mouseWatcherToken_, 0));
     down_ = dragging_ = false;
     pressed_ = -1;
     CancelDrag();
+    ClearExternalDrop(false);
+    outsideClosePending_ = false;
+    externalPointerDown_ = false;
+    KillTimer(surface_.Hwnd(), kOutsideCloseTimer);
     if (GetCapture() == surface_.Hwnd())
         ReleaseCapture();
     closedMs_ = ClockMs();
@@ -651,6 +677,8 @@ void Launchpad::PaintPage(Canvas& c, const Theme& t, int page, float dx)
         if (std::abs(dx) < 1)
             hits_.push_back({at, kAddApps});
     }
+    if (externalDrop_.plan.kind != desktop_shortcut::ShortcutDropKind::None)
+        PaintExternalDrop(c, t, page, dx);
 }
 
 void Launchpad::PaintTile(Canvas& c, const Theme& t, const CatalogApp& app, int index, D2D1_RECT_F cell)

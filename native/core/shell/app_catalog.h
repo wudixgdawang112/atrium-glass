@@ -35,6 +35,8 @@ struct CatalogApp {
     std::wstring workDir;  // shortcut working directory ("Start in"), may be empty
     std::vector<std::wstring> searchAliases; // alternate names for system tools/settings
     bool searchOnly = false; // searchable/pinnable, omitted from the ordinary All apps/Launchpad list
+    std::wstring iconPath;   // icon resource for a target that is not a file (an imported .url)
+    int iconIndex = 0;
 };
 
 // A folder of the Windows start menu's All apps list (a folder of shortcuts under Start Menu\Programs,
@@ -59,6 +61,13 @@ public:
         uint64_t completedSeq = 0;
         uint64_t succeededSeq = 0;
     };
+    struct CustomIconResource {
+        std::wstring id;
+        std::wstring path;
+        int index = 0;
+    };
+    // Icon resources for entries whose id is not a shell path (Launchpad's imported .url shortcuts).
+    void SetCustomIconResources(std::vector<CustomIconResource> resources);
     uint64_t Refresh(bool forceLayout = false); // enumerate again (asynchronous); returns layout refresh generation when forced
     StartLayoutRefreshStatus StartLayoutStatus() const;
     bool Loaded() const;
@@ -121,6 +130,7 @@ private:
     std::vector<CatalogApp> apps_, startPins_;
     StartSnapshot startApps_ = std::make_shared<const std::vector<CatalogApp>>();
     std::vector<CatalogFolder> startPinGroups_, startFolders_;
+    std::vector<CustomIconResource> customIcons_;
     // Worker only: the exported layout and the layout file's time it is from.
     std::vector<std::pair<std::wstring, std::wstring>> layout_; // key (packagedAppId | desktopAppLink), value
     std::vector<StartPinGroup> xmlLayout_;
@@ -150,7 +160,8 @@ void SortCatalogApps(std::vector<CatalogApp>& apps);
 bool IsCatalogTargetMissing(const std::wstring& path);
 void StampInstalledApps(std::vector<CatalogApp>& apps);
 CatalogApp BuildCachedCustomCatalogApp(const std::wstring& path, const std::wstring& nameOverride = {}, const std::wstring& target = {},
-                                       const std::wstring& args = {}, const std::wstring& aumid = {}, const std::wstring& workDir = {});
+                                       const std::wstring& args = {}, const std::wstring& aumid = {}, const std::wstring& workDir = {},
+                                       const std::wstring& iconPath = {}, int iconIndex = 0);
 CatalogApp BuildCustomCatalogApp(const std::wstring& path, const std::wstring& nameOverride = {});
 std::wstring SerializeStartLayoutCache(bool win11, FILETIME stamp, std::wstring_view payload);
 bool ParseStartLayoutCache(std::wstring_view cached, bool expectedWin11, FILETIME expectedStamp, std::wstring& payloadOut);

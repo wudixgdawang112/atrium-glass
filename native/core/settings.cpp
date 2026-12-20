@@ -267,6 +267,7 @@ void ReadModuleSettingsJson(const json::JsonObject& o, Settings& s)
         flag(L"remoteAuto", s.remoteAuto);
     }
     flag(L"pauseDuringGames", s.pauseDuringGames);
+    flag(L"rememberGames", s.rememberGames);
     flag(L"winKeyStart", s.winKeyStart);
     flag(L"winNumbers", s.winNumbers);
     flag(L"winKeySearch", s.winKeySearch);
@@ -620,6 +621,7 @@ void WriteSystemJson(const json::JsonObject& o, const Settings& s)
     flag(L"remoteVisible", s.remoteVisible);
     flag(L"remoteAuto", s.remoteAuto);
     flag(L"pauseDuringGames", s.pauseDuringGames);
+    flag(L"rememberGames", s.rememberGames);
     flag(L"winKeyStart", s.winKeyStart);
     flag(L"winNumbers", s.winNumbers);
     flag(L"winKeySearch", s.winKeySearch);

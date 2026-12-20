@@ -1148,6 +1148,8 @@
   "Choose apps with Add app… to keep their tray icons on the menu bar.": "Tepsi simgelerini menü çubuğunda tutmak için Uygulama ekle… ile uygulama seçin.",
   "Pause Atrium during games": "Oyunlar sırasında Atrium'u duraklat",
   "Suspend Atrium's taskbar, menus, widgets, Stage Manager, and Win-key shortcuts and restore Windows' taskbar while a game runs; Atrium resumes automatically when the game exits.": "Bir oyun çalışırken Atrium'un görev çubuğunu, menülerini, araç takımlarını, Stage Manager'ı ve Win tuşu kısayollarını askıya alır ve Windows görev çubuğunu geri getirir; oyun kapandığında Atrium otomatik olarak devam eder.",
+  "Remember detected games": "Algılanan oyunları hatırla",
+  "When on, games Atrium detects are added to Stage Manager's excluded apps automatically, so Stage Manager leaves them alone from then on. Off by default: nothing is added, so a misdetected app never stays excluded.": "Açıkken Atrium'un algıladığı oyunlar otomatik olarak Stage Manager'ın hariç tutulan uygulamalarına eklenir; Stage Manager bundan sonra onlara dokunmaz. Varsayılan olarak kapalıdır: hiçbir şey eklenmez, böylece yanlış algılanan bir uygulama kalıcı olarak hariç tutulmaz.",
   "Resume Atrium (paused for game)": "Atrium'u sürdür (oyun için duraklatıldı)",
   "Spotlight": "Spotlight",
   "Spotlight Search": "Spotlight Araması",

@@ -29,6 +29,7 @@ add_executable(atrium_unit_tests
     desktop_backdrop_target.cpp
     desktop_icons.cpp
     desktop_shelf.cpp
+    desktop_system_icons.cpp
     folder_stack_layout.cpp
     folder_stacks.cpp
     game_pause.cpp
@@ -41,6 +42,7 @@ add_executable(atrium_unit_tests
     ime_status.cpp
     launchpad_categories.cpp
     launchpad_model.cpp
+    launchpad_shortcut_drop.cpp
     list_scroll.cpp
     media_model.cpp
     menu_bar_interaction.cpp

@@ -398,7 +398,7 @@ void StampInstalledApps(std::vector<CatalogApp>& apps)
 }
 
 CatalogApp BuildCachedCustomCatalogApp(const std::wstring& path, const std::wstring& nameOverride, const std::wstring& target, const std::wstring& args,
-                                       const std::wstring& aumid, const std::wstring& workDir)
+                                       const std::wstring& aumid, const std::wstring& workDir, const std::wstring& iconPath, int iconIndex)
 {
     CatalogApp app;
     app.id = path;
@@ -406,6 +406,8 @@ CatalogApp BuildCachedCustomCatalogApp(const std::wstring& path, const std::wstr
     app.args = args;
     app.aumid = aumid;
     app.workDir = workDir;
+    app.iconPath = iconPath;
+    app.iconIndex = iconIndex;
     const size_t slash = path.find_last_of(L"\\/");
     const std::wstring file = slash == std::wstring::npos ? path : path.substr(slash + 1);
     const size_t dot = file.rfind(L'.');

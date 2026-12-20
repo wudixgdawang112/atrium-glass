@@ -93,8 +93,12 @@ std::optional<RECT> GenieIconTarget(HWND window)
 
 // Games seen running join Stage Manager's exclusions (stageExcluded), so the settings app lists them.
 // A window is looked at once; an entry the user removed comes back the next time the game runs.
+// With rememberGames off nothing is looked at and nothing is saved: a misdetected app never sticks,
+// and the windows already running stay unseen, so turning the switch on remembers them right away.
 void RecordGames(const std::vector<TaskItem>& all)
 {
+    if (!g_app.userSettings.rememberGames)
+        return;
     static std::unordered_set<HWND> looked;
     if (looked.size() > 4096)
         looked.clear();

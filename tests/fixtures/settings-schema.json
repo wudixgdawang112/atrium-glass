@@ -171,6 +171,7 @@
     "remoteVisible": {"type": "bool", "default": false},
     "remoteAuto": {"type": "bool", "default": true},
     "pauseDuringGames": {"type": "bool", "default": true},
+    "rememberGames": {"type": "bool", "default": false},
     "winNumbers": {"type": "bool", "default": false},
     "startOnLogin": {"type": "bool", "default": true},
     "startupMode": {"type": "enum", "default": "run", "values": ["run", "task"], "fallback": "run"},

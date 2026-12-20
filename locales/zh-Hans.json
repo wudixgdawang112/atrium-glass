@@ -1150,6 +1150,8 @@
   "Choose apps with Add app… to keep their tray icons on the menu bar.": "点“添加应用…”选择应用，将它们的托盘图标留在菜单栏上。",
   "Pause Atrium during games": "游戏期间暂停 Atrium",
   "Suspend Atrium's taskbar, menus, widgets, Stage Manager, and Win-key shortcuts and restore Windows' taskbar while a game runs; Atrium resumes automatically when the game exits.": "检测到游戏运行时自动挂起 Atrium 的任务栏、顶部菜单栏、小组件、Stage Manager 与 Win 键快捷键，并恢复 Windows 原生任务栏；游戏退出后自动恢复。",
+  "Remember detected games": "记住识别到的游戏",
+  "When on, games Atrium detects are added to Stage Manager's excluded apps automatically, so Stage Manager leaves them alone from then on. Off by default: nothing is added, so a misdetected app never stays excluded.": "开启后，Atrium 识别到的游戏会自动加入台前调度的排除列表，之后台前调度不再收起它们的窗口。默认关闭：不会自动写入，误判的应用不会被永久排除。",
   "Resume Atrium (paused for game)": "恢复 Atrium（因游戏已暂停）",
   "Spotlight": "聚焦搜索",
   "Spotlight Search": "聚焦搜索",

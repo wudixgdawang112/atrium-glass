@@ -5,10 +5,15 @@
 #include "clock.h"
 #include "localization.h"
 #include "log.h"
+#include "notice.h"
+#include "shell/desktop_shortcut.h"
+#include "shell/drop_target.h"
 #include "shell/launchpad_categories.h"
 
 #include <algorithm>
 #include <cmath>
+#include <optional>
+#include <set>
 #include <unordered_map>
 
 namespace atrium {
@@ -644,6 +649,444 @@ void Launchpad::PaintLifted(Canvas& c, const Theme& t)
     PaintTile(c, t, liftedApp_, -1, cell);
     c.EndGroup();
     tilePos_.erase(liftedId_);
+}
+
+// Desktop shortcuts dragged in from Explorer (the desktop's .lnk files). The thread's OLE apartment is
+// initialized by the host; the drop target shares drop_target's data extraction.
+
+struct LaunchpadDropTarget : winrt::implements<LaunchpadDropTarget, IDropTarget> {
+    Launchpad& owner;
+    bool hasFiles = false;
+
+    explicit LaunchpadDropTarget(Launchpad& launchpad) : owner(launchpad) {}
+
+    HRESULT STDMETHODCALLTYPE DragEnter(IDataObject* data, DWORD /*keyState*/, POINTL pt, DWORD* effect) noexcept override
+    {
+        if (!effect)
+            return E_INVALIDARG;
+        hasFiles = drop_target::HasFileDropData(data);
+        *effect = hasFiles ? owner.ExternalDragEnter(data, *effect, POINT{pt.x, pt.y}) : DROPEFFECT_NONE;
+        return S_OK;
+    }
+
+    HRESULT STDMETHODCALLTYPE DragOver(DWORD /*keyState*/, POINTL pt, DWORD* effect) noexcept override
+    {
+        if (!effect)
+            return E_INVALIDARG;
+        *effect = hasFiles ? owner.ExternalDragOver(*effect, POINT{pt.x, pt.y}) : DROPEFFECT_NONE;
+        return S_OK;
+    }
+
+    HRESULT STDMETHODCALLTYPE DragLeave() noexcept override
+    {
+        hasFiles = false;
+        owner.ExternalDragLeave();
+        return S_OK;
+    }
+
+    HRESULT STDMETHODCALLTYPE Drop(IDataObject* data, DWORD /*keyState*/, POINTL pt, DWORD* effect) noexcept override
+    {
+        if (!effect)
+            return E_INVALIDARG;
+        const bool hadFiles = hasFiles || drop_target::HasFileDropData(data);
+        hasFiles = false;
+        *effect = hadFiles && data ? owner.ExternalDrop(data, *effect, POINT{pt.x, pt.y}) : DROPEFFECT_NONE;
+        return S_OK;
+    }
+};
+
+void Launchpad::RegisterDropTarget()
+{
+    if (!surface_.Hwnd() || dropTarget_)
+        return;
+    winrt::com_ptr<LaunchpadDropTarget> target = winrt::make_self<LaunchpadDropTarget>(*this);
+    const HRESULT hr = RegisterDragDrop(surface_.Hwnd(), target.get());
+    if (SUCCEEDED(hr)) {
+        dropTarget_ = target;
+        Log(L"launchpad: RegisterDragDrop succeeded (hwnd %p)", static_cast<void*>(surface_.Hwnd()));
+        return;
+    }
+    Log(L"launchpad: RegisterDragDrop failed (0x%08lX)", static_cast<unsigned long>(hr));
+}
+
+void Launchpad::UnregisterDropTarget()
+{
+    if (dropTarget_ && surface_.Hwnd() && IsWindow(surface_.Hwnd()))
+        RevokeDragDrop(surface_.Hwnd());
+    dropTarget_ = nullptr;
+}
+
+void Launchpad::EnsureLayoutLoaded()
+{
+    if (layoutLoaded_)
+        return;
+    layout_ = LoadLaunchpadLayout();
+    layoutLoaded_ = true;
+    if (!layout_.categoriesInitialized)
+        layout_.categories = DefaultLaunchpadCategories();
+    activeCategory_ = kAllCategoryId;
+    BuildStartFolderMap();
+    apps_ = LaunchableApps();
+    Split();
+}
+
+bool Launchpad::AddImportedShortcuts(const std::vector<desktop_shortcut::ShortcutInfo>& shortcuts, int insertAt)
+{
+    if (shortcuts.empty())
+        return true;
+    EnsureLayoutLoaded();
+    size_t missing = 0;
+    for (const desktop_shortcut::ShortcutInfo& info : shortcuts) {
+        const bool alreadyCustom = std::ranges::any_of(layout_.customApps, [&](const LaunchpadCustomApp& c) { return SameLaunchpadId(c.path, info.target); });
+        if (!alreadyCustom)
+            ++missing;
+    }
+    if (layout_.customApps.size() + missing > 256)
+        return false;
+    std::vector<std::wstring>& order = ActiveOrder();
+    if (order.empty())
+        for (const CatalogApp& t : tiles_)
+            order.push_back(t.id);
+    if (insertAt < 0)
+        insertAt = int(order.size());
+    insertAt = std::clamp(insertAt, 0, int(order.size()));
+    for (const desktop_shortcut::ShortcutInfo& info : shortcuts) {
+        const LaunchpadCustomApp custom = LaunchpadCustomAppFromShortcut(info);
+        const std::wstring appId = custom.path;
+        const auto sameId = [&](const std::wstring& existing) { return SameLaunchpadId(existing, appId); };
+        std::erase_if(layout_.hidden, sameId);
+        const bool alreadyCustom = std::ranges::any_of(layout_.customApps, [&](const LaunchpadCustomApp& c) { return SameLaunchpadId(c.path, appId); });
+        if (!alreadyCustom)
+            layout_.customApps.push_back(custom);
+        if (LaunchpadCategory* cat = ActiveCategoryMutable()) {
+            std::erase_if(cat->excluded, sameId);
+            if (std::ranges::none_of(cat->pinned, sameId))
+                cat->pinned.push_back(appId);
+        }
+        order.insert(order.begin() + insertAt, appId);
+        ++insertAt;
+    }
+    SaveLayout(activeCategory_ != kAllCategoryId);
+    apps_ = LaunchableApps();
+    Split();
+    if (!openFolder_.empty() && (!FolderApps(openFolder_) || FolderApps(openFolder_)->empty()))
+        openFolder_.clear();
+    if (!Query().empty())
+        Filter();
+    page_ = std::clamp(page_, 0, Pages() - 1);
+    pageShown_ = float(page_);
+    pageSpeed_ = 0;
+    UpdatePageTargets(true);
+    if (surface_.Visible())
+        surface_.Invalidate();
+    Log(L"launchpad: imported %zu desktop shortcut(s)", shortcuts.size());
+    return true;
+}
+
+desktop_shortcut::ShortcutDropKind Launchpad::PreviewShortcutFilesDrop(const std::vector<std::wstring>& paths)
+{
+    EnsureLayoutLoaded();
+    const desktop_shortcut::DesktopDirs dirs = desktop_shortcut::CurrentDesktopDirectories();
+    const desktop_shortcut::ShortcutDropPlan plan =
+        desktop_shortcut::PlanDesktopShortcutPaths(paths, dirs, [this](const std::wstring& key) { return TargetPresentInLaunchpad(key); });
+    if (plan.kind == desktop_shortcut::ShortcutDropKind::None) {
+        Log(L"launchpad: bar drop rejected %s (reason %d)", plan.rejectedPath.c_str(), int(plan.rejection));
+        return desktop_shortcut::ShortcutDropKind::None;
+    }
+    if (plan.newCount > 0 && layout_.customApps.size() + plan.newCount > 256) {
+        Log(L"launchpad: bar drop refused (Launchpad full)");
+        return desktop_shortcut::ShortcutDropKind::None;
+    }
+    return plan.kind;
+}
+
+bool Launchpad::ImportShortcutFilesFromBar(const std::vector<std::wstring>& paths)
+{
+    EnsureLayoutLoaded();
+    const desktop_shortcut::DesktopDirs dirs = desktop_shortcut::CurrentDesktopDirectories();
+    const desktop_shortcut::ShortcutDropOutcome outcome = desktop_shortcut::RunDesktopShortcutPaths(
+        paths, dirs, [this](const std::wstring& key) { return TargetPresentInLaunchpad(key); },
+        [this](size_t newCount) { return layout_.customApps.size() + newCount <= 256; },
+        [this](const std::vector<desktop_shortcut::ShortcutInfo>& added) { return AddImportedShortcuts(added, -1); });
+    if (!outcome.succeeded) {
+        Log(L"launchpad: bar drop failed %s (reason %d)", outcome.rejectedPath.c_str(), int(outcome.rejection));
+        return false;
+    }
+    const bool addedAny = outcome.plan.kind == desktop_shortcut::ShortcutDropKind::Add;
+    if (!PostLaunchpadShortcutNotice(addedAny, outcome.undoToken))
+        Log(L"launchpad: shortcut notice could not be posted");
+    Log(L"launchpad: bar entry drop: %zu shortcut(s), %zu added", outcome.plan.items.size(), outcome.plan.newCount);
+    return true;
+}
+
+void Launchpad::ConfirmImportDesktopShortcuts(POINT screen)
+{
+    if (!menu)
+        return;
+    menuOpen_ = true;
+    hover_ = -1;
+    hoverHit_ = kGlass;
+    tipText_.clear();
+    tipRect_ = {};
+    surface_.Invalidate();
+    constexpr int kImport = 1;
+    constexpr int kImportAndHide = 2;
+    // The bar's destructive-action confirmation (an app's Force close): a header question, then the act or Cancel.
+    std::vector<MenuEntry> entries = {
+        {L"Import desktop shortcuts?", 0, false, false, true},
+        {},
+        {L"Move to the Recycle Bin", kImport},
+        {L"Move and hide system icons", kImportAndHide},
+        {Tr(L"Cancel"), 0},
+    };
+    menu->Open(
+        std::move(entries), screen, MenuPlace::Below,
+        [this](int cmd) {
+            if (cmd == kImport)
+                ImportDesktopShortcuts(false);
+            else if (cmd == kImportAndHide)
+                ImportDesktopShortcuts(true);
+        },
+        [this] { MenuClosed(); });
+}
+
+void Launchpad::ImportDesktopShortcuts(bool hideSystemIcons)
+{
+    EnsureLayoutLoaded();
+    const desktop_shortcut::DesktopDirs dirs = desktop_shortcut::CurrentDesktopDirectories();
+    desktop_shortcut::ShortcutImportOptions options;
+    options.hideSystemIcons = hideSystemIcons;
+    const desktop_shortcut::ShortcutImportOutcome outcome = desktop_shortcut::RunDesktopShortcutImport(
+        dirs, [this](const std::wstring& key) { return TargetPresentInLaunchpad(key); },
+        [this](size_t newCount) { return layout_.customApps.size() + newCount <= 256; },
+        [this](const std::vector<desktop_shortcut::ShortcutInfo>& added) { return AddImportedShortcuts(added, -1); }, options);
+    Log(L"launchpad: desktop import scanned %zu, added %zu, already %zu, skipped %zu, moved %zu, hidden system icons %zu, already hidden %zu",
+        outcome.scanned, outcome.added, outcome.existing, outcome.skipped, outcome.moved.size(), outcome.hiddenSystemIcons, outcome.alreadyHiddenSystemIcons);
+    std::optional<size_t> hiddenSystemIcons;
+    if (outcome.systemIconsRequested)
+        hiddenSystemIcons = outcome.hiddenSystemIcons;
+    if (!PostLaunchpadImportNotice(outcome.added, outcome.existing, outcome.skipped, outcome.undoToken, hiddenSystemIcons, outcome.alreadyHiddenSystemIcons))
+        Log(L"launchpad: desktop import notice could not be posted");
+    // The panel closes so the notice card is not held back by it; the undo lives on the card.
+    Close(false);
+}
+
+bool Launchpad::CanAcceptExternalDrop() const
+{
+    return surface_.Visible() && !closing_ && Query().empty() && openFolder_.empty() && !Picking() && !DialogOpen() && !menuOpen_ && lifted_ < 0;
+}
+
+int Launchpad::GridSlotAt(POINT screenPt) const
+{
+    if (grid_.cols <= 0 || grid_.rows <= 0 || grid_.cellW <= 0.f || grid_.cellH <= 0.f)
+        return -1;
+    const float s = surface_.Scale();
+    const POINT content = surface_.ScreenToContent(screenPt);
+    const float x = float(content.x) / s, y = float(content.y) / s;
+    const float gridW = float(grid_.cols) * grid_.cellW, gridH = float(grid_.rows) * grid_.cellH;
+    if (x < grid_.gridLeft || x >= grid_.gridLeft + gridW || y < grid_.gridTop || y >= grid_.gridTop + gridH)
+        return -1;
+    const int col = std::clamp(int((x - grid_.gridLeft) / grid_.cellW), 0, grid_.cols - 1);
+    const int row = std::clamp(int((y - grid_.gridTop) / grid_.cellH), 0, grid_.rows - 1);
+    return row * grid_.cols + col;
+}
+
+D2D1_RECT_F Launchpad::CellRingRect(int slot) const
+{
+    const D2D1_RECT_F cell = Cell(slot);
+    const float cx = (cell.left + cell.right) / 2;
+    const float icon = grid_.iconDip;
+    const float block = hideLabels_ ? icon : icon + kLabelGap + kLabelH;
+    const float top = cell.top + (cell.bottom - cell.top - block) / 2;
+    constexpr float kPad = 5.f;
+    return D2D1::RectF(cx - icon / 2 - kPad, top - kPad, cx + icon / 2 + kPad, top + icon + kPad);
+}
+
+std::wstring Launchpad::ItemTargetKey(const CatalogApp& app) const
+{
+    if (!app.target.empty())
+        return desktop_shortcut::TargetKey(app.target);
+    if (!desktop_shortcut::LooksLikeFilesystemPath(app.id))
+        return {};
+    if (desktop_shortcut::HasLnkExtension(app.id)) {
+        desktop_shortcut::ShortcutInfo info;
+        if (!desktop_shortcut::ParseShortcutFile(app.id, info))
+            return {};
+        return desktop_shortcut::TargetKey(info.target);
+    }
+    return desktop_shortcut::TargetKey(app.id);
+}
+
+bool Launchpad::TargetPresentInLaunchpad(std::wstring_view key) const
+{
+    if (key.empty())
+        return false;
+    for (const CatalogApp& app : apps_) {
+        if (Hidden(app.id))
+            continue;
+        if (ItemTargetKey(app) == key)
+            return true;
+    }
+    return false;
+}
+
+int Launchpad::ExistingTileIndex(std::wstring_view key) const
+{
+    if (key.empty())
+        return -1;
+    for (size_t i = 0; i < tiles_.size(); ++i) {
+        if (Hidden(tiles_[i].id))
+            continue;
+        if (ItemTargetKey(tiles_[i]) == key)
+            return int(i);
+    }
+    return -1;
+}
+
+DWORD Launchpad::ExternalDropEffect(DWORD allowed) const
+{
+    const desktop_shortcut::ShortcutDropKind kind = externalDrop_.plan.kind;
+    if (externalDrop_.plan.items.empty() || kind == desktop_shortcut::ShortcutDropKind::None)
+        return DROPEFFECT_NONE;
+    DWORD mask = allowed & (DROPEFFECT_COPY | DROPEFFECT_LINK);
+    if (mask == 0)
+        mask = externalAllowed_;
+    const bool merge = kind == desktop_shortcut::ShortcutDropKind::Merge;
+    const DWORD preferred = merge ? DROPEFFECT_LINK : DROPEFFECT_COPY;
+    const DWORD fallback = merge ? DROPEFFECT_COPY : DROPEFFECT_LINK;
+    if (mask & preferred)
+        return preferred;
+    if (mask & fallback)
+        return fallback;
+    return DROPEFFECT_NONE;
+}
+
+void Launchpad::UpdateExternalDrop(POINT screenPt)
+{
+    externalDrop_.page = -1;
+    externalDrop_.ring = {};
+    externalDrop_.insert = 0;
+    if (externalDrop_.plan.items.empty() || externalDrop_.plan.kind == desktop_shortcut::ShortcutDropKind::None || grid_.perPage <= 0)
+        return;
+    const int slot = GridSlotAt(screenPt);
+    externalDrop_.insert = ComputeLaunchpadDropIndex(page_, grid_.perPage, slot, int(tiles_.size()));
+    const int pageStart = page_ * grid_.perPage;
+    int ringSlot = std::clamp(externalDrop_.insert - pageStart, 0, grid_.perPage - 1);
+    externalDrop_.page = page_;
+    if (externalDrop_.plan.kind == desktop_shortcut::ShortcutDropKind::Merge) {
+        const int existing = ExistingTileIndex(externalDrop_.plan.items.front().targetKey);
+        if (existing >= 0) {
+            externalDrop_.page = existing / grid_.perPage;
+            ringSlot = existing % grid_.perPage;
+        }
+    }
+    externalDrop_.ring = CellRingRect(ringSlot);
+}
+
+void Launchpad::ClearExternalDrop(bool invalidate)
+{
+    const bool active = externalDrop_.plan.kind != desktop_shortcut::ShortcutDropKind::None || !externalDrop_.plan.items.empty();
+    externalDrop_ = {};
+    externalAllowed_ = 0;
+    if (invalidate && active && surface_.Hwnd())
+        surface_.Invalidate();
+}
+
+DWORD Launchpad::ExternalDragEnter(IDataObject* data, DWORD allowed, POINT screenPt)
+{
+    ClearExternalDrop(false);
+    if (!CanAcceptExternalDrop()) {
+        Log(L"launchpad: drop ignored (not taking shortcuts in this view)");
+        return DROPEFFECT_NONE;
+    }
+    if (!data || !drop_target::HasFileDropData(data)) {
+        Log(L"launchpad: drop ignored (no shell file data)");
+        return DROPEFFECT_NONE;
+    }
+    const desktop_shortcut::DesktopDirs dirs = desktop_shortcut::CurrentDesktopDirectories();
+    desktop_shortcut::ShortcutDropPlan plan =
+        desktop_shortcut::PlanDesktopShortcutDrop(data, dirs, [this](const std::wstring& key) { return TargetPresentInLaunchpad(key); });
+    if (plan.kind == desktop_shortcut::ShortcutDropKind::None) {
+        Log(L"launchpad: rejected drop %s (reason %d)", plan.rejectedPath.c_str(), int(plan.rejection));
+        return DROPEFFECT_NONE;
+    }
+    externalAllowed_ = allowed & (DROPEFFECT_COPY | DROPEFFECT_LINK);
+    externalDrop_.plan = std::move(plan);
+    UpdateExternalDrop(screenPt);
+    const desktop_shortcut::ShortcutInfo& first = externalDrop_.plan.items.front().shortcut;
+    Log(L"launchpad: drop enter %s -> %s (%s)", first.path.c_str(), first.target.c_str(),
+        externalDrop_.plan.kind == desktop_shortcut::ShortcutDropKind::Add ? L"add" : L"exists");
+    surface_.Invalidate();
+    return ExternalDropEffect(allowed);
+}
+
+DWORD Launchpad::ExternalDragOver(DWORD allowed, POINT screenPt)
+{
+    if (externalDrop_.plan.items.empty() || externalDrop_.plan.kind == desktop_shortcut::ShortcutDropKind::None || !CanAcceptExternalDrop()) {
+        ClearExternalDrop();
+        return DROPEFFECT_NONE;
+    }
+    UpdateExternalDrop(screenPt);
+    surface_.Invalidate();
+    return ExternalDropEffect(allowed);
+}
+
+void Launchpad::ExternalDragLeave() { ClearExternalDrop(); }
+
+DWORD Launchpad::ExternalDrop(IDataObject* data, DWORD allowed, POINT screenPt)
+{
+    if (!CanAcceptExternalDrop() || !data) {
+        ClearExternalDrop();
+        return DROPEFFECT_NONE;
+    }
+    if (externalAllowed_ == 0)
+        externalAllowed_ = allowed & (DROPEFFECT_COPY | DROPEFFECT_LINK);
+    const desktop_shortcut::DesktopDirs dirs = desktop_shortcut::CurrentDesktopDirectories();
+    const int slot = GridSlotAt(screenPt);
+    const int insertAt = ComputeLaunchpadDropIndex(page_, grid_.perPage, slot, int(tiles_.size()));
+    const desktop_shortcut::ShortcutDropOutcome outcome = desktop_shortcut::RunDesktopShortcutDrop(
+        data, dirs, [this](const std::wstring& key) { return TargetPresentInLaunchpad(key); },
+        [this](size_t newCount) { return layout_.customApps.size() + newCount <= 256; },
+        [this, insertAt](const std::vector<desktop_shortcut::ShortcutInfo>& added) { return AddImportedShortcuts(added, insertAt); });
+    if (!outcome.succeeded) {
+        Log(L"launchpad: rejected drop %s (reason %d)", outcome.rejectedPath.c_str(), int(outcome.rejection));
+        ClearExternalDrop();
+        return DROPEFFECT_NONE;
+    }
+    const bool addedAny = outcome.plan.kind == desktop_shortcut::ShortcutDropKind::Add;
+    const DWORD preferred = addedAny ? DROPEFFECT_COPY : DROPEFFECT_LINK;
+    const DWORD fallback = addedAny ? DROPEFFECT_LINK : DROPEFFECT_COPY;
+    DWORD effect = DROPEFFECT_NONE;
+    if (externalAllowed_ & preferred)
+        effect = preferred;
+    else if (externalAllowed_ & fallback)
+        effect = fallback;
+    if (!PostLaunchpadShortcutNotice(addedAny, outcome.undoToken))
+        Log(L"launchpad: shortcut notice could not be posted");
+    outsideClosePending_ = false;
+    if (surface_.Hwnd())
+        KillTimer(surface_.Hwnd(), kOutsideCloseTimer);
+    const size_t accepted = outcome.plan.items.size();
+    const size_t added = outcome.plan.newCount;
+    ClearExternalDrop(false);
+    surface_.Invalidate();
+    Log(L"launchpad: dropped %zu shortcut(s): %zu added to Launchpad, %zu already there", accepted, added, accepted - added);
+    return effect;
+}
+
+void Launchpad::PaintExternalDrop(Canvas& c, const Theme& t, int page, float dx)
+{
+    const desktop_shortcut::ShortcutDropKind kind = externalDrop_.plan.kind;
+    if (kind == desktop_shortcut::ShortcutDropKind::None || externalDrop_.page != page || externalDrop_.ring.right <= externalDrop_.ring.left)
+        return;
+    const D2D1_RECT_F ring = D2D1::RectF(externalDrop_.ring.left + dx, externalDrop_.ring.top, externalDrop_.ring.right + dx, externalDrop_.ring.bottom);
+    const float radius = grid_.iconDip * 0.24f + 5.f;
+    if (kind == desktop_shortcut::ShortcutDropKind::Add) {
+        kit::DropTarget(c, t, ring, radius, 1.f);
+        return;
+    }
+    c.Fill(ring, radius, kit::Alpha(t.text, 0.08f));
+    c.StrokeDashed(ring, radius, kit::Alpha(t.text, 0.82f), 2.f, 6.f, 4.f);
 }
 
 } // namespace atrium

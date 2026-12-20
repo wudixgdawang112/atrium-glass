@@ -566,6 +566,29 @@ void Bar::FileDragLeave()
     Publish();
 }
 
+void Bar::SetLaunchpadDropHover(desktop_shortcut::ShortcutDropKind kind)
+{
+    if (kind == desktop_shortcut::ShortcutDropKind::None) {
+        if (launchpadDropKind_ == desktop_shortcut::ShortcutDropKind::None && fileHoverKey_ != kLaunchpadKey)
+            return;
+        launchpadDropKind_ = desktop_shortcut::ShortcutDropKind::None;
+        HideTooltip();
+        fileHoverKey_.clear();
+        if (scene_.hoverKey == kLaunchpadKey)
+            scene_.hoverKey.clear();
+        Publish();
+        return;
+    }
+    if (launchpadDropKind_ == kind && fileHoverKey_ == kLaunchpadKey)
+        return;
+    KillTimer(input_, kFileHoverTimer);
+    launchpadDropKind_ = kind;
+    fileHoverKey_ = kLaunchpadKey;
+    scene_.hoverKey = kLaunchpadKey;
+    Publish();
+    ShowTooltip();
+}
+
 RECT Bar::DropBarRect() const
 {
     if (!visible_ || tucked_ || slidOut_ || IsRectEmpty(&window_))
@@ -755,8 +778,13 @@ std::wstring Bar::TooltipText(const std::wstring& key) const
 {
     if (key == kStartKey)
         return Tr(L"Start");
-    if (key == kLaunchpadKey)
+    if (key == kLaunchpadKey) {
+        if (launchpadDropKind_ == desktop_shortcut::ShortcutDropKind::Add)
+            return TrFormat(L"Add to %s", Tr(L"Launchpad"));
+        if (launchpadDropKind_ == desktop_shortcut::ShortcutDropKind::Merge)
+            return std::wstring(Tr(L"Launchpad")) + L" \u00B7 Already in Launchpad";
         return Tr(L"Launchpad");
+    }
     if (key == kSpotlightKey)
         return Tr(L"Spotlight");
     if (key == kMusicKey)
@@ -923,6 +951,7 @@ void Bar::SetVisible(bool visible)
         scene_.hoverKey.clear();
         scene_.pointerX = -1;
         fileHoverKey_.clear();
+        launchpadDropKind_ = desktop_shortcut::ShortcutDropKind::None;
         if (previewShown_) {
             previewShown_ = false;
             if (onPreviewClose)

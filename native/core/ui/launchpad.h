@@ -13,6 +13,7 @@
 
 #include "motion.h"
 #include "shell/app_catalog.h"
+#include "shell/desktop_shortcut.h"
 #include "shell/launchpad_order.h"
 #include "ui/glass_menu.h"
 #include "ui/kit.h"
@@ -20,6 +21,7 @@
 #include "ui/surface.h"
 #include "ui/text_field.h"
 
+#include <oleidl.h>
 #include <windows.h>
 
 #include <functional>
@@ -33,6 +35,8 @@
 #include <vector>
 
 namespace atrium {
+
+struct LaunchpadDropTarget;
 
 class Launchpad {
 public:
@@ -61,14 +65,19 @@ public:
     // Reads every app's icon ahead, at the size a window on `work` would show them.
     void Prewarm(RECT work);
     HWND Hwnd() const { return surface_.Hwnd(); }
+    // Desktop shortcut files dragged onto Launchpad's bar entry: classify the drop for drag feedback
+    // (Add / Merge / None) and import it without opening the panel (appends to the Launchpad order).
+    desktop_shortcut::ShortcutDropKind PreviewShortcutFilesDrop(const std::vector<std::wstring>& paths);
+    bool ImportShortcutFilesFromBar(const std::vector<std::wstring>& paths);
     GlassMenu* menu = nullptr;
     // A right click on an app: its menu at `screen` (the bar's, main.cpp); done(picked) once it has closed.
     std::function<void(const CatalogApp& app, POINT screen, std::function<void(bool picked)> done, std::vector<AppMenuExtra> extras)> onAppMenu;
 
 private:
-    static constexpr UINT_PTR kCloseTimer = 0x4C50, kCaretTimer = 0x4C51, kDragTimer = 0x4C53, kEditCaretTimer = 0x4C54;
+    static constexpr UINT_PTR kCloseTimer = 0x4C50, kCaretTimer = 0x4C51, kDragTimer = 0x4C53, kEditCaretTimer = 0x4C54, kOutsideCloseTimer = 0x4C55;
     static constexpr UINT kOutsideClickMsg = WM_APP + 0x4C; // a button pressed anywhere (KeyboardHook's mouse watcher)
     static constexpr UINT kAddAppMsg = WM_APP + 0x4D;       // opens File Explorer picker for portable/custom apps
+    static constexpr UINT kOutsideButtonMsg = WM_APP + 0x4E; // a left button down/up anywhere (KeyboardHook's mouse handler)
     static constexpr const wchar_t* kAllCategoryId = L"#all";
     static constexpr const wchar_t* kExternalPick = L"#pick"; // pickCategory_ while Pick() chooses
     static constexpr int kSearch = -1, kCatAdd = -500, kCatBase = -501, kCatEditBox = -600, kAddApps = -700, kPickCancel = -701, kPickDone = -702;
@@ -146,6 +155,7 @@ private:
     void OpenFolderMenu(const std::wstring& folderId, POINT screen);
     void OpenBackgroundMenu(POINT screen);
     void RestoreFocusAfterMenu();
+    void MenuClosed(); // a Launchpad menu closed: hand the focus back, then open a deferred confirmation
     void Wheel(int delta);
     int HitAt(POINT pt) const;
     void SetPage(int page);
@@ -213,8 +223,42 @@ private:
     D2D1_RECT_F Glide(const std::wstring& id, D2D1_RECT_F cell, int page, float dx); // where a tile is drawn as it makes room
     void PaintLifted(Canvas& c, const Theme& t);
 
+    // Desktop shortcuts dragged in from Explorer (launchpad_drag.cpp): OLE drop target, the drop's
+    // placement and the "add" / "already exists" feedback while dragging.
+    struct ExternalDropState {
+        desktop_shortcut::ShortcutDropPlan plan;
+        int page = -1;
+        D2D1_RECT_F ring{}; // page-local DIP highlight
+        int insert = 0; // root order index a new shortcut takes
+    };
+    void EnsureLayoutLoaded();
+    bool AddImportedShortcuts(const std::vector<desktop_shortcut::ShortcutInfo>& shortcuts, int insertAt);
+    // Whole-desktop import (launchpad_drag.cpp): the confirmation menu, then the import and its notice.
+    void ConfirmImportDesktopShortcuts(POINT screen);
+    void ImportDesktopShortcuts(bool hideSystemIcons = false);
+    friend struct LaunchpadDropTarget;
+    void RegisterDropTarget();
+    void UnregisterDropTarget();
+    DWORD ExternalDragEnter(IDataObject* data, DWORD allowed, POINT screenPt);
+    DWORD ExternalDragOver(DWORD allowed, POINT screenPt);
+    void ExternalDragLeave();
+    DWORD ExternalDrop(IDataObject* data, DWORD allowed, POINT screenPt);
+    bool CanAcceptExternalDrop() const;
+    DWORD ExternalDropEffect(DWORD allowed) const;
+    int GridSlotAt(POINT screenPt) const;
+    D2D1_RECT_F CellRingRect(int slot) const;
+    void UpdateExternalDrop(POINT screenPt);
+    void ClearExternalDrop(bool invalidate = true);
+    std::wstring ItemTargetKey(const CatalogApp& app) const;
+    bool TargetPresentInLaunchpad(std::wstring_view key) const;
+    int ExistingTileIndex(std::wstring_view key) const;
+    void PaintExternalDrop(Canvas& c, const Theme& t, int page, float dx);
+
     void Finish();          // the closing has played: the window goes, the focus goes back
     void OutsideMouseDown(POINT screen); // as the start menu: a press outside the sheet closes it
+    void OutsideButton(WPARAM button, POINT screen);
+    static bool OutsideMouseButton(void* context, WPARAM wparam, POINT pt, bool injected);
+    void PollOutsideClose(); // a press outside that may be a drag from the desktop: close on release unless a drop came
     void Filter();          // shown_ from apps_ and Query()
     int Pages() const;
     const std::wstring& Query() const { return searchField_.Text(); }
@@ -276,8 +320,11 @@ private:
     float lastDragX_ = 0;
     int wheel_ = 0;          // wheel notches not yet turned into a page
     bool tracking_ = false;
-    int mouseWatcherToken_ = 0;
+    int mouseButtonToken_ = 0; // KeyboardHook left button down/up handler while open
+    int mouseWatcherToken_ = 0; // KeyboardHook button-down watcher (right/middle clicks close too)
+    bool externalPointerDown_ = false; // left button held since a press outside the sheet
     bool menuOpen_ = false; // an app's menu is up: the focus going to it does not close Launchpad
+    bool outsideClosePending_ = false; // a press outside may be a desktop shortcut drag; close on release unless it drops
     std::shared_ptr<bool> alive_ = std::make_shared<bool>(true);
     std::shared_ptr<bool> dialogState_ = std::make_shared<bool>(false); // Explorer file picker is up: keep Launchpad open while user browses
     bool stale_ = false;    // the catalog changed while an app was lifted
@@ -303,6 +350,12 @@ private:
     std::unordered_map<std::wstring, D2D1_POINT_2F> tilePos_; // the tiles' places on the sheet as they glide
     float glideMs_ = 0;              // this frame's time step for the places
     bool gliding_ = false;
+    bool layoutLoaded_ = false;
+    winrt::com_ptr<IDropTarget> dropTarget_; // registered on surface_.Hwnd(): desktop shortcuts dropped in
+    ExternalDropState externalDrop_;
+    DWORD externalAllowed_ = 0; // file drop effects the source offers during the drag
+    bool pendingImportConfirm_ = false; // "Import desktop shortcuts…" was picked: open its confirmation once the menu is gone
+    POINT pendingImportAt_{};
 };
 
 } // namespace atrium

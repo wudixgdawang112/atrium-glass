@@ -7,6 +7,8 @@
 
 #include <windows.h>
 
+#include <cstddef>
+#include <optional>
 #include <string>
 #include <string_view>
 
@@ -44,4 +46,13 @@ bool HasOtherMessengerMainPid(Messenger m, DWORD pid, const TrayModel* tray = nu
 bool WithdrawForegroundMessenger(MessengerAlerts& alerts, Notifications* notes, MessengerBadgeTracker* badges = nullptr, WeChatSource* wechat = nullptr,
                                  const TrayModel* tray = nullptr, const TaskModel* tasks = nullptr);
 Notice BuildMessengerCardNotice(Messenger m, DWORD pid, const MessengerSourceMeta& meta);
+
+struct NoticeText {
+    std::wstring title;
+    std::wstring body;
+};
+// The wording of the desktop-shortcut import card; canUndo appends the Revert hint and engaged
+// hiddenSystemIcons names how many desktop system icons the same action hid.
+NoticeText FormatLaunchpadImportNotice(size_t added, size_t existing, size_t skipped, bool canUndo,
+                                       std::optional<size_t> hiddenSystemIcons = std::nullopt, size_t alreadyHiddenSystemIcons = 0);
 } // namespace atrium

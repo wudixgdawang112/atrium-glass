@@ -39,8 +39,9 @@ D2D1_SIZE_F GlassMenu::Size(float scale) const
     for (const MenuEntry& e : entries_) {
         h += e.text.empty() ? kSepH : e.header ? kHeaderH : kRowH;
         if (!e.text.empty())
+            // Row labels paint at Medium on glass (Canvas's body rule), so measure the same weight or long labels trim.
             text = std::max(text, MeasureUiText(dwrite_.get(), e.text, (e.header ? design::kTypeFootnote : kTextPx) * scale,
-                                                e.header ? DWRITE_FONT_WEIGHT_SEMI_BOLD : DWRITE_FONT_WEIGHT_NORMAL) /
+                                                e.header ? DWRITE_FONT_WEIGHT_SEMI_BOLD : DWRITE_FONT_WEIGHT_MEDIUM) /
                                       scale);
     }
     float w = std::clamp(std::ceil(text) + 2 * kPad + 2 * kItemPad + (icons_ ? kMark : 0) + (checks_ ? kMark : 0), kMinW, kMaxW);

@@ -93,6 +93,9 @@
                     <local:ToggleTile x:Name="PauseDuringGamesSwitch" Title="Pause Atrium during games" SwitchName="Pause Atrium during games"
                                       Toggled="OnPauseDuringGamesToggled"
                                       Note="Suspend Atrium's taskbar, menus, widgets, Stage Manager, and Win-key shortcuts and restore Windows' taskbar while a game runs; Atrium resumes automatically when the game exits." />
+                    <local:ToggleTile x:Name="RememberGamesSwitch" Title="Remember detected games" SwitchName="Remember detected games"
+                                      Toggled="OnRememberGamesToggled"
+                                      Note="When on, games Atrium detects are added to Stage Manager's excluded apps automatically, so Stage Manager leaves them alone from then on. Off by default: nothing is added, so a misdetected app never stays excluded." />
                 </local:ResponsiveGrid>
             </StackPanel>
         </StackPanel>

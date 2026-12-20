@@ -303,10 +303,11 @@ void Launchpad::OpenCategoryMenu(int catIndex, POINT screen)
     surface_.Invalidate();
 
     if (catIndex < 0) {
-        std::vector<MenuEntry> entries = {{Tr(L"Add app…"), 3}, {}, {Tr(L"New category"), 1}, {Tr(L"Reset default categories"), 2}};
+        std::vector<MenuEntry> entries = {
+            {Tr(L"Add app…"), 3}, {L"Import desktop shortcuts", 4}, {}, {Tr(L"New category"), 1}, {Tr(L"Reset default categories"), 2}};
         menu->Open(
             std::move(entries), screen, MenuPlace::Below,
-            [this](int cmd) {
+            [this, screen](int cmd) {
                 if (cmd == 1)
                     StartCategoryEdit(InlineEdit::NewCategory, {});
                 else if (cmd == 2)
@@ -314,9 +315,12 @@ void Launchpad::OpenCategoryMenu(int catIndex, POINT screen)
                 else if (cmd == 3) {
                     ShowCategory(kAllCategoryId);
                     PostAddCustomAppDialog();
+                } else if (cmd == 4) {
+                    pendingImportConfirm_ = true;
+                    pendingImportAt_ = screen;
                 }
             },
-            [this] { RestoreFocusAfterMenu(); });
+            [this] { MenuClosed(); });
         return;
     }
     if (catIndex >= int(layout_.categories.size())) {

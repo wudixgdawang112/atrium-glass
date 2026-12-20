@@ -187,6 +187,18 @@ inline int SettlePageDrag(int curPage, int pageCount, float dragFraction, float 
     return std::clamp(target, 0, pageCount - 1);
 }
 
+// Where a desktop shortcut dropped on Launchpad takes its place in the root order: the grid cell it
+// fell on, or the end of the current page when off the grid (slot < 0).
+inline int ComputeLaunchpadDropIndex(int page, int perPage, int slot, int count)
+{
+    if (perPage <= 0 || count <= 0)
+        return 0;
+    const int pageStart = std::max(0, page) * perPage;
+    if (slot >= 0 && slot < perPage)
+        return std::clamp(pageStart + slot, 0, count);
+    return std::clamp(pageStart + perPage, 0, count);
+}
+
 inline bool ReorderTiles(std::vector<LaunchpadTile>& tiles, size_t from, size_t to)
 {
     if (from >= tiles.size() || to >= tiles.size() || from == to)

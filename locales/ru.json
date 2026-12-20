@@ -1148,6 +1148,8 @@
   "Choose apps with Add app… to keep their tray icons on the menu bar.": "Нажмите «Добавить приложение…», чтобы закрепить значки приложений из трея в строке меню.",
   "Pause Atrium during games": "Приостанавливать Atrium во время игр",
   "Suspend Atrium's taskbar, menus, widgets, Stage Manager, and Win-key shortcuts and restore Windows' taskbar while a game runs; Atrium resumes automatically when the game exits.": "Приостанавливает панель задач, меню, виджеты, Stage Manager и перехват клавиши Win от Atrium и возвращает стандартную панель задач Windows на время игры; после выхода из игры Atrium возобновится автоматически.",
+  "Remember detected games": "Запоминать обнаруженные игры",
+  "When on, games Atrium detects are added to Stage Manager's excluded apps automatically, so Stage Manager leaves them alone from then on. Off by default: nothing is added, so a misdetected app never stays excluded.": "Если включено, игры, обнаруженные Atrium, автоматически добавляются в исключённые приложения Stage Manager, и Stage Manager больше их не трогает. По умолчанию выключено: ничего не добавляется, поэтому ошибочно распознанное приложение не остаётся исключённым навсегда.",
   "Resume Atrium (paused for game)": "Возобновить Atrium (приостановлен для игры)",
   "Spotlight": "Spotlight",
   "Spotlight Search": "Поиск Spotlight",

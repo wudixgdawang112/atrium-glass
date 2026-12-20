@@ -5,8 +5,11 @@
 
 #include <windows.h>
 
+#include <cstddef>
 #include <cstdint>
+#include <optional>
 #include <string>
+#include <string_view>
 #include <vector>
 
 namespace atrium {
@@ -31,5 +34,16 @@ struct Notice {
     int64_t toastCreated = 0; // Windows creation time for an individually actionable toast, never its private launch arguments
     bool activationPending = false;
 };
+
+// Posts a Launchpad shortcut-import card through the resident host's message loop (notice_actions.cpp).
+// The card's action undoes the recorded move; false when no host window is listening.
+bool PostLaunchpadShortcutNotice(bool added, std::wstring_view undoToken);
+
+// Posts the card for a whole-desktop shortcut import: the title names how many shortcuts moved to the
+// Recycle Bin, the body breaks them into added / already in Launchpad / skipped, and the action undoes
+// the move of every shortcut in the batch (new and existing alike). When the import also hid desktop
+// system icons, hiddenSystemIcons and alreadyHiddenSystemIcons are named in the body.
+bool PostLaunchpadImportNotice(size_t added, size_t existing, size_t skipped, std::wstring_view undoToken,
+                               std::optional<size_t> hiddenSystemIcons = std::nullopt, size_t alreadyHiddenSystemIcons = 0);
 
 } // namespace atrium

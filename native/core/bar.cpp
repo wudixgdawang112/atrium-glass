@@ -7,6 +7,7 @@
 #include "crash_dump.h"
 #include "log.h"
 #include "settings.h"
+#include "shell/drop_target.h"
 #include "shell/shell_taskbar.h"
 #include "render/capture.h"
 #include "render/glass_renderer.h"
@@ -88,67 +89,136 @@ void Bar::ReapplyOwnCaptureExclusion()
 }
 
 // OLE drop target on the input window: files dragged over an app bring it to
-// the front after a moment; dropping opens them with that app.
+// the front after a moment; dropping opens them with that app. Over the Launchpad
+// entry, desktop shortcuts are classified (add / already there) and imported.
 struct BarDropTarget : winrt::implements<BarDropTarget, IDropTarget> {
     Bar* bar;
     bool files = false;
+    std::vector<std::wstring> paths;
+    bool launchpadPreviewed = false;
+    desktop_shortcut::ShortcutDropKind launchpadKind = desktop_shortcut::ShortcutDropKind::None;
     explicit BarDropTarget(Bar* b) : bar(b) {}
 
-    DWORD Effect(POINTL pt)
+    std::wstring KeyAt(POINTL pt) const
     {
-        std::wstring key = bar->FileDragOver(POINT{pt.x, pt.y});
-        return files && !key.empty() && bar->canOpenFiles && bar->canOpenFiles(key) ? DROPEFFECT_COPY : DROPEFFECT_NONE;
+        POINT client{pt.x, pt.y};
+        ScreenToClient(bar->input_, &client);
+        return bar->HitTest(bar->LayoutPoint(client));
+    }
+
+    desktop_shortcut::ShortcutDropKind LaunchpadKind()
+    {
+        if (!launchpadPreviewed) {
+            launchpadPreviewed = true;
+            launchpadKind = bar->previewLaunchpadDrop && !paths.empty() ? bar->previewLaunchpadDrop(paths) : desktop_shortcut::ShortcutDropKind::None;
+        }
+        return launchpadKind;
+    }
+
+    static DWORD LaunchpadEffect(desktop_shortcut::ShortcutDropKind kind, DWORD offered)
+    {
+        const DWORD mask = offered & (DROPEFFECT_COPY | DROPEFFECT_LINK);
+        if (kind == desktop_shortcut::ShortcutDropKind::None || mask == 0)
+            return DROPEFFECT_NONE;
+        const bool merge = kind == desktop_shortcut::ShortcutDropKind::Merge;
+        const DWORD preferred = merge ? DROPEFFECT_LINK : DROPEFFECT_COPY;
+        const DWORD fallback = merge ? DROPEFFECT_COPY : DROPEFFECT_LINK;
+        return (mask & preferred) != 0 ? preferred : fallback;
+    }
+
+    void ResetDrag()
+    {
+        files = false;
+        paths.clear();
+        launchpadPreviewed = false;
+        launchpadKind = desktop_shortcut::ShortcutDropKind::None;
+    }
+
+    void RefreshData(IDataObject* data)
+    {
+        ResetDrag();
+        files = drop_target::HasFileDropData(data);
+        if (files)
+            paths = drop_target::ExtractPathsFromDataObject(data);
+    }
+
+    DWORD Effect(POINTL pt, DWORD offered)
+    {
+        if (!files)
+            return DROPEFFECT_NONE;
+        if (KeyAt(pt) == kLaunchpadKey) {
+            if (!bar->fileHoverKey_.empty() && bar->fileHoverKey_ != kLaunchpadKey)
+                bar->FileDragLeave();
+            const desktop_shortcut::ShortcutDropKind kind = LaunchpadKind();
+            if (kind == desktop_shortcut::ShortcutDropKind::None) {
+                bar->SetLaunchpadDropHover(desktop_shortcut::ShortcutDropKind::None);
+                return DROPEFFECT_NONE;
+            }
+            bar->SetLaunchpadDropHover(kind);
+            return LaunchpadEffect(kind, offered);
+        }
+        if (bar->launchpadDropKind_ != desktop_shortcut::ShortcutDropKind::None || bar->fileHoverKey_ == kLaunchpadKey)
+            bar->SetLaunchpadDropHover(desktop_shortcut::ShortcutDropKind::None);
+        const std::wstring key = bar->FileDragOver(POINT{pt.x, pt.y});
+        return !key.empty() && bar->canOpenFiles && bar->canOpenFiles(key) ? DROPEFFECT_COPY : DROPEFFECT_NONE;
     }
 
     HRESULT __stdcall DragEnter(IDataObject* data, DWORD, POINTL pt, DWORD* effect) override
     {
-        FORMATETC fe{CF_HDROP, nullptr, DVASPECT_CONTENT, -1, TYMED_HGLOBAL};
-        files = data && data->QueryGetData(&fe) == S_OK;
-        *effect = Effect(pt);
+        if (!effect)
+            return E_INVALIDARG;
+        RefreshData(data);
+        *effect = Effect(pt, *effect);
         return S_OK;
     }
 
     HRESULT __stdcall DragOver(DWORD, POINTL pt, DWORD* effect) override
     {
-        *effect = Effect(pt);
+        if (!effect)
+            return E_INVALIDARG;
+        *effect = Effect(pt, *effect);
         return S_OK;
     }
 
     HRESULT __stdcall DragLeave() override
     {
+        bar->SetLaunchpadDropHover(desktop_shortcut::ShortcutDropKind::None);
         bar->FileDragLeave();
+        ResetDrag();
         return S_OK;
     }
 
     HRESULT __stdcall Drop(IDataObject* data, DWORD, POINTL pt, DWORD* effect) override
     {
-        *effect = Effect(pt);
-        std::wstring key = bar->fileHoverKey_;
-        bar->FileDragLeave();
-        if (*effect == DROPEFFECT_NONE || !data)
+        if (!effect)
+            return E_INVALIDARG;
+        if (!files && data)
+            RefreshData(data);
+        if (KeyAt(pt) == kLaunchpadKey) {
+            const desktop_shortcut::ShortcutDropKind kind = LaunchpadKind();
+            const DWORD acceptedEffect = LaunchpadEffect(kind, *effect);
+            bool accepted = false;
+            if (kind != desktop_shortcut::ShortcutDropKind::None && acceptedEffect != DROPEFFECT_NONE && !paths.empty() && bar->onDropLaunchpadShortcuts)
+                accepted = bar->onDropLaunchpadShortcuts(paths, kind);
+            *effect = accepted ? acceptedEffect : DROPEFFECT_NONE;
+            bar->SetLaunchpadDropHover(desktop_shortcut::ShortcutDropKind::None);
+            bar->FileDragLeave();
+            ResetDrag();
             return S_OK;
-        FORMATETC fe{CF_HDROP, nullptr, DVASPECT_CONTENT, -1, TYMED_HGLOBAL};
-        STGMEDIUM sm{};
-        if (FAILED(data->GetData(&fe, &sm)))
-            return S_OK;
-        std::vector<std::wstring> paths;
-        if (auto* drop = static_cast<HDROP>(GlobalLock(sm.hGlobal))) {
-            UINT count = DragQueryFileW(drop, 0xFFFFFFFF, nullptr, 0);
-            for (UINT i = 0; i < count && i < 64; ++i) {
-                if (const UINT len = DragQueryFileW(drop, i, nullptr, 0); len > 0) {
-                    std::wstring p(len + 1, L'\0');
-                    const UINT copied = DragQueryFileW(drop, i, p.data(), UINT(p.size()));
-                    if (copied > 0) {
-                        p.resize(copied);
-                        paths.push_back(std::move(p));
-                    }
-                }
-            }
-            GlobalUnlock(sm.hGlobal);
         }
-        ReleaseStgMedium(&sm);
-        if (!paths.empty() && bar->onDropFiles)
+        *effect = Effect(pt, *effect);
+        const std::wstring key = bar->fileHoverKey_;
+        bar->SetLaunchpadDropHover(desktop_shortcut::ShortcutDropKind::None);
+        bar->FileDragLeave();
+        if (*effect == DROPEFFECT_NONE || !data) {
+            ResetDrag();
+            return S_OK;
+        }
+        if (paths.empty())
+            paths = drop_target::ExtractPathsFromDataObject(data);
+        if (!paths.empty() && !key.empty() && bar->onDropFiles)
             bar->onDropFiles(key, paths);
+        ResetDrag();
         return S_OK;
     }
 };
@@ -213,6 +283,8 @@ Bar::Bar(HINSTANCE instance, bool debugCapturable, std::wstring display)
         if (FAILED(RegisterDragDrop(input_, dropTarget_.get()))) {
             Log(L"bar: RegisterDragDrop failed; dropping files on apps is unavailable");
             dropTarget_ = nullptr;
+        } else {
+            Log(L"bar: RegisterDragDrop succeeded (input %p)", static_cast<void*>(input_));
         }
     }
 

@@ -169,6 +169,18 @@ inline bool IsCatalogUncPath(std::wstring_view id)
 
 inline bool IsCatalogFilesystemPath(std::wstring_view id) { return IsCatalogDrivePath(id) || IsCatalogUncPath(id); }
 
+// A protocol URL ("steam://...", "https://...", "ms-settings:..."), not a drive path whose single
+// letter precedes ':'.
+inline bool IsCatalogProtocolUrl(std::wstring_view id)
+{
+    if (id.size() < 3 || !iswalpha(id[0]))
+        return false;
+    size_t i = 1;
+    while (i < id.size() && (iswalnum(id[i]) || id[i] == L'+' || id[i] == L'-' || id[i] == L'.'))
+        ++i;
+    return i >= 2 && i < id.size() && id[i] == L':';
+}
+
 inline std::wstring CatalogFileLocationCandidate(const CatalogApp& app)
 {
     if (IsCatalogFilesystemPath(app.target))
@@ -234,6 +246,11 @@ inline CatalogLaunchSpec BuildCatalogLaunchSpec(const CatalogApp& app)
     }
     if (app.id.starts_with(L"::{")) {
         spec.target = L"shell:" + app.id;
+        spec.isUri = true;
+        return spec;
+    }
+    if (IsCatalogProtocolUrl(app.id)) {
+        spec.target = app.id;
         spec.isUri = true;
         return spec;
     }

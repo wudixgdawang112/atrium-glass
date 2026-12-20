@@ -26,6 +26,11 @@ std::wstring Str(const json::JsonObject& o, const wchar_t* key)
     return o.HasKey(key) && o.GetNamedValue(key).ValueType() == json::JsonValueType::String ? std::wstring(o.GetNamedString(key)) : std::wstring();
 }
 
+int Int(const json::JsonObject& o, const wchar_t* key)
+{
+    return o.HasKey(key) && o.GetNamedValue(key).ValueType() == json::JsonValueType::Number ? int(o.GetNamedValue(key).GetNumber()) : 0;
+}
+
 bool ContainsId(const std::vector<std::wstring>& list, std::wstring_view id)
 {
     return std::ranges::any_of(list, [&](const std::wstring& existing) { return SameLaunchpadId(existing, id); });
@@ -213,7 +218,8 @@ bool ParseLaunchpadLayoutJson(std::wstring_view text, LaunchpadLayout& layout)
             if (v.ValueType() != json::JsonValueType::Object || layout.customApps.size() >= 256)
                 continue;
             const auto ao = v.GetObject();
-            LaunchpadCustomApp app{Str(ao, L"path"), Str(ao, L"name"), Str(ao, L"target"), Str(ao, L"args"), Str(ao, L"aumid"), Str(ao, L"workDir")};
+            LaunchpadCustomApp app{Str(ao, L"path"),  Str(ao, L"name"),    Str(ao, L"target"),   Str(ao, L"args"),
+                                   Str(ao, L"aumid"), Str(ao, L"workDir"), Str(ao, L"iconPath"), Int(ao, L"iconIndex")};
             if (!app.path.empty())
                 layout.customApps.push_back(std::move(app));
         }
@@ -259,6 +265,10 @@ std::wstring SerializeLaunchpadLayoutJson(const LaunchpadLayout& layout)
                 ao.SetNamedValue(L"aumid", json::JsonValue::CreateStringValue(app.aumid));
             if (!app.workDir.empty())
                 ao.SetNamedValue(L"workDir", json::JsonValue::CreateStringValue(app.workDir));
+            if (!app.iconPath.empty()) {
+                ao.SetNamedValue(L"iconPath", json::JsonValue::CreateStringValue(app.iconPath));
+                ao.SetNamedValue(L"iconIndex", json::JsonValue::CreateNumberValue(app.iconIndex));
+            }
             custom.Append(ao);
         }
         o.SetNamedValue(L"customApps", custom);

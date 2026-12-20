@@ -1,8 +1,12 @@
 #include "notice_actions.h"
 
+#include "app_launch.h"
 #include "desktop_helpers.h"
+#include "host_messages.h"
 #include "localization.h"
 #include "log.h"
+#include "posted.h"
+#include "shell/desktop_shortcut.h"
 #include "shell/shell_icon.h"
 #include "shell/shell_launch.h"
 #include "shell/task_model.h"
@@ -17,12 +21,14 @@
 #include <algorithm>
 #include <array>
 #include <cwctype>
+#include <memory>
 
 namespace atrium {
 
 namespace {
 
 constexpr std::wstring_view kTraeCnId = L"bytedance.traecn";
+constexpr wchar_t kLaunchpadUndoAction[] = L"launchpad-undo:";
 
 std::wstring StemOf(const std::wstring& s)
 {
@@ -261,6 +267,8 @@ void ActivateWeChatChat(const NoticeActionEnv& env, const Notice& n, const std::
 
 bool RunNoticeAction(const NoticeActionEnv& env, const Notice& n)
 {
+    if (n.action.starts_with(kLaunchpadUndoAction))
+        return desktop_shortcut::UndoByToken(std::wstring_view(n.action).substr(std::wstring_view(kLaunchpadUndoAction).size()));
     if (n.action == L"settings:updates")
         return env.openSettings ? (env.openSettings(L"about"), true) : true;
     if (n.action.starts_with(L"uri:")) {
@@ -545,6 +553,70 @@ Notice BuildMessengerCardNotice(Messenger m, DWORD pid, const MessengerSourceMet
     if (!meta.program.empty())
         n.action = L"app:" + meta.program;
     return n;
+}
+
+bool PostLaunchpadShortcutNotice(bool added, std::wstring_view undoToken)
+{
+    if (undoToken.empty())
+        return false;
+    const HWND host = FindWindowW(kHostClass, nullptr);
+    if (!host)
+        return false;
+    Notice notice;
+    notice.source = L"atrium";
+    notice.app = L"Atrium";
+    // Kept as raw text: the locale tables are frozen for this change, and localization checks scan Tr() keys.
+    notice.title = added ? L"Added to Launchpad" : L"Already in Launchpad";
+    notice.body = L"Moved to the Recycle Bin  \u00B7  Revert";
+    notice.action = std::wstring(kLaunchpadUndoAction) + std::wstring(undoToken);
+    notice.countUnread = false;
+    return PostOwned(host, WM_NOTICE, 0, std::make_unique<Notice>(std::move(notice)));
+}
+
+NoticeText FormatLaunchpadImportNotice(size_t added, size_t existing, size_t skipped, bool canUndo, std::optional<size_t> hiddenSystemIcons,
+                                       size_t alreadyHiddenSystemIcons)
+{
+    NoticeText text;
+    const size_t moved = added + existing;
+    std::wstring icons;
+    if (hiddenSystemIcons) {
+        icons = L" \u00B7 Hidden system icons: " + std::to_wstring(*hiddenSystemIcons);
+        if (alreadyHiddenSystemIcons > 0)
+            icons += L" (" + std::to_wstring(alreadyHiddenSystemIcons) + L" already hidden)";
+    }
+    if (moved == 0 && skipped == 0) {
+        text.title = L"No shortcuts found";
+        text.body = L"No .lnk or .url files on the desktop." + icons;
+        if (canUndo)
+            text.body += L" \u00B7 Revert";
+        return text;
+    }
+    // Kept short: the card's icon layout leaves the title about 147 DIP beside the timestamp.
+    text.title = moved == 0 ? L"No shortcuts moved" : L"Moved " + std::to_wstring(moved) + (moved == 1 ? L" shortcut" : L" shortcuts");
+    text.body = L"Added: " + std::to_wstring(added) + L" \u00B7 Already in Launchpad: " + std::to_wstring(existing) + L" \u00B7 Skipped: " +
+                std::to_wstring(skipped) + L" \u00B7 Recycle Bin" + icons;
+    if (canUndo)
+        text.body += L" \u00B7 Revert";
+    return text;
+}
+
+bool PostLaunchpadImportNotice(size_t added, size_t existing, size_t skipped, std::wstring_view undoToken,
+                               std::optional<size_t> hiddenSystemIcons, size_t alreadyHiddenSystemIcons)
+{
+    const HWND host = FindWindowW(kHostClass, nullptr);
+    if (!host)
+        return false;
+    const NoticeText text = FormatLaunchpadImportNotice(added, existing, skipped, !undoToken.empty(), hiddenSystemIcons, alreadyHiddenSystemIcons);
+    Notice notice;
+    notice.source = L"atrium";
+    notice.app = L"Atrium";
+    // Kept as raw text: the locale tables are frozen for this change, and localization checks scan Tr() keys.
+    notice.title = text.title;
+    notice.body = text.body;
+    if (!undoToken.empty())
+        notice.action = std::wstring(kLaunchpadUndoAction) + std::wstring(undoToken);
+    notice.countUnread = false;
+    return PostOwned(host, WM_NOTICE, 0, std::make_unique<Notice>(std::move(notice)));
 }
 
 } // namespace atrium

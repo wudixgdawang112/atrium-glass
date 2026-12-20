@@ -22,6 +22,7 @@
 #include "render/genie_renderer.h"
 #include "render/glass_panel.h"
 #include "settings.h"
+#include "shell/desktop_shortcut.h"
 #include "shell/task_model.h"
 #include "shell/displays.h"
 #include "shell/taskbar_audio.h"
@@ -223,6 +224,10 @@ public:
     std::function<void(const std::wstring& key)> onFileDragHover;
     std::function<bool(const std::wstring& key)> canOpenFiles;
     std::function<void(const std::wstring& key, const std::vector<std::wstring>& files)> onDropFiles;
+    // Desktop shortcuts dragged onto the Launchpad entry (#launchpad): classify the drag as Add,
+    // Merge or None, and import the files on drop without opening Launchpad.
+    std::function<desktop_shortcut::ShortcutDropKind(const std::vector<std::wstring>& files)> previewLaunchpadDrop;
+    std::function<bool(const std::vector<std::wstring>& files, desktop_shortcut::ShortcutDropKind kind)> onDropLaunchpadShortcuts;
     std::function<void()> onCloseRequest; // WM_CLOSE on a bar window (taskkill, logoff)
     // True while a popup opened from the bar is open: an auto-hidden bar stays up.
     std::function<bool()> keepShown;
@@ -358,6 +363,7 @@ private:
     friend struct BarRender;
     std::wstring FileDragOver(POINT screen); // returns the app under the point
     void FileDragLeave();
+    void SetLaunchpadDropHover(desktop_shortcut::ShortcutDropKind kind);
     static void ClockStrings(std::wstring& time, std::wstring& date, bool seconds);
     std::unique_ptr<GlassRenderer> TryCreatePanelGlass(const Gpu& gpu, HWND hwnd, int width, int height, bool desktop) const;
     void RenderThread();
@@ -476,6 +482,7 @@ private:
     HWND lastCover_ = nullptr;
     bool appliedVisible_ = false;
     std::wstring fileHoverKey_;
+    desktop_shortcut::ShortcutDropKind launchpadDropKind_ = desktop_shortcut::ShortcutDropKind::None;
     winrt::com_ptr<IDropTarget> dropTarget_;
     bool oleReady_ = false;
     RECT window_{};

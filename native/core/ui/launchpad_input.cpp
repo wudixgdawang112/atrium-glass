@@ -4,6 +4,7 @@
 
 #include "clock.h"
 #include "localization.h"
+#include "log.h"
 #include "shell/launchpad_categories.h"
 
 #include <shlobj.h>
@@ -201,6 +202,10 @@ bool Launchpad::Message(UINT m, WPARAM w, LPARAM l, LRESULT& result)
         OutsideMouseDown(pt);
         result = 0;
         return true;
+    case kOutsideButtonMsg:
+        OutsideButton(w, POINT{GET_X_LPARAM(l), GET_Y_LPARAM(l)});
+        result = 0;
+        return true;
     case kAddAppMsg:
         AddCustomAppFromExplorer();
         result = 0;
@@ -212,10 +217,18 @@ bool Launchpad::Message(UINT m, WPARAM w, LPARAM l, LRESULT& result)
             Finish();
         else if (w == kDragTimer)
             DragTick();
-        return w == kCloseTimer || w == kDragTimer;
+        else if (w == kOutsideCloseTimer)
+            PollOutsideClose();
+        return w == kCloseTimer || w == kDragTimer || w == kOutsideCloseTimer;
     case WM_ACTIVATE:
-        if (LOWORD(w) == WA_INACTIVE && !menuOpen_ && !DialogOpen())
-            Close(false);
+        if (LOWORD(w) == WA_INACTIVE && !menuOpen_ && !DialogOpen() && surface_.Visible() && !closing_) {
+            // A press outside may start dragging a desktop shortcut onto Launchpad: keep the sheet up
+            // while the button is held and close on release unless the drop took it.
+            previous_ = nullptr;
+            outsideClosePending_ = true;
+            if (surface_.Hwnd())
+                SetTimer(surface_.Hwnd(), kOutsideCloseTimer, 50, nullptr);
+        }
         return false;
     case WM_MOUSEMOVE:
     case WM_MOUSELEAVE:
@@ -388,6 +401,24 @@ void Launchpad::Release(POINT pt)
     surface_.Invalidate();
 }
 
+bool Launchpad::OutsideMouseButton(void* context, WPARAM wparam, POINT pt, bool /*injected*/)
+{
+    auto* self = static_cast<Launchpad*>(context);
+    if (self && self->surface_.Hwnd())
+        PostMessageW(self->surface_.Hwnd(), kOutsideButtonMsg, wparam, MAKELPARAM(pt.x, pt.y));
+    return false;
+}
+
+void Launchpad::OutsideButton(WPARAM button, POINT screen)
+{
+    if (button == WM_LBUTTONDOWN) {
+        externalPointerDown_ = true;
+        OutsideMouseDown(screen);
+    } else if (button == WM_LBUTTONUP) {
+        externalPointerDown_ = false;
+    }
+}
+
 void Launchpad::OutsideMouseDown(POINT screen)
 {
     // A menu of Launchpad's (an app's, a category's) closes itself; the press is for it.
@@ -398,7 +429,22 @@ void Launchpad::OutsideMouseDown(POINT screen)
     if (x >= 0 && y >= 0 && x < w_ && y < h_)
         return;
     previous_ = nullptr; // the press puts the focus where it landed: do not take it back on close
-    Close(false);
+    // The press may become a desktop shortcut drag into Launchpad; PollOutsideClose decides on release.
+    outsideClosePending_ = true;
+    SetTimer(surface_.Hwnd(), kOutsideCloseTimer, 50, nullptr);
+}
+
+void Launchpad::PollOutsideClose()
+{
+    // While a shortcut is dragged over the sheet (or the button stays down) the sheet waits.
+    if (!externalDrop_.plan.items.empty() || externalPointerDown_)
+        return;
+    KillTimer(surface_.Hwnd(), kOutsideCloseTimer);
+    if (!outsideClosePending_)
+        return;
+    outsideClosePending_ = false;
+    if (!closing_ && surface_.Visible() && !menuOpen_ && !DialogOpen())
+        Close(false);
 }
 
 void Launchpad::RestoreFocusAfterMenu()
@@ -414,6 +460,16 @@ void Launchpad::RestoreFocusAfterMenu()
         SetForegroundWindow(surface_.Hwnd());
     else
         Close(false);
+}
+
+void Launchpad::MenuClosed()
+{
+    RestoreFocusAfterMenu();
+    if (!std::exchange(pendingImportConfirm_, false) || !surface_.Visible() || closing_ || DialogOpen())
+        return;
+    // The confirmation is its own menu: the first one has fully closed, so its onClosed no longer
+    // races the new menu's focus and menuOpen_ state.
+    ConfirmImportDesktopShortcuts(pendingImportAt_);
 }
 
 void Launchpad::OpenFolderMenu(const std::wstring& folderId, POINT screen)
@@ -451,7 +507,8 @@ void Launchpad::OpenBackgroundMenu(POINT screen)
     tipText_.clear();
     tipRect_ = {};
     surface_.Invalidate();
-    std::vector<MenuEntry> entries = {{Tr(L"Add app…"), 4}, {}, {Tr(L"New category"), 2}, {Tr(L"Reset default categories"), 3}};
+    std::vector<MenuEntry> entries = {
+        {Tr(L"Add app…"), 4}, {L"Import desktop shortcuts", 5}, {}, {Tr(L"New category"), 2}, {Tr(L"Reset default categories"), 3}};
     std::vector<std::wstring> hiddenIds;
     if (!layout_.hidden.empty()) {
         entries.push_back({});
@@ -468,7 +525,7 @@ void Launchpad::OpenBackgroundMenu(POINT screen)
     }
     menu->Open(
         std::move(entries), screen, MenuPlace::Below,
-        [this, hiddenIds = std::move(hiddenIds)](int cmd) {
+        [this, screen, hiddenIds = std::move(hiddenIds)](int cmd) {
             if (cmd == 1)
                 RestoreAllHidden();
             else if (cmd == 2)
@@ -477,10 +534,13 @@ void Launchpad::OpenBackgroundMenu(POINT screen)
                 ResetDefaultCategories();
             else if (cmd == 4)
                 PostAddCustomAppDialog();
-            else if (cmd >= 100 && size_t(cmd - 100) < hiddenIds.size())
+            else if (cmd == 5) {
+                pendingImportConfirm_ = true;
+                pendingImportAt_ = screen;
+            } else if (cmd >= 100 && size_t(cmd - 100) < hiddenIds.size())
                 RestoreApp(hiddenIds[size_t(cmd - 100)]);
         },
-        [this] { RestoreFocusAfterMenu(); });
+        [this] { MenuClosed(); });
 }
 
 void Launchpad::AppMenu(POINT pt)

@@ -276,6 +276,12 @@ IconImage AppCatalog::Icon(const std::wstring& id, int px)
     return {};
 }
 
+void AppCatalog::SetCustomIconResources(std::vector<CustomIconResource> resources)
+{
+    std::lock_guard g(mutex_);
+    customIcons_ = std::move(resources);
+}
+
 void AppCatalog::SetAheadIcons(const std::vector<std::wstring>& ids, int px)
 {
     px = std::clamp(px, 8, 512);
@@ -387,13 +393,25 @@ void AppCatalog::RunIconJob(const IconKey& job)
 {
     IconImage img;
     std::wstring target = ShellTarget(job.first);
+    std::wstring customPath;
+    int customIndex = 0;
     {
         std::lock_guard g(mutex_);
+        if (const auto custom = std::ranges::find_if(customIcons_, [&](const CustomIconResource& r) { return r.id == job.first; });
+            custom != customIcons_.end() && !custom->path.empty()) {
+            customPath = custom->path;
+            customIndex = custom->index;
+        }
         const auto app = std::ranges::find_if(*startApps_, [&](const CatalogApp& a) { return a.id == job.first && a.searchOnly; });
         if (app != startApps_->end())
             target = SystemSearchIconTarget(*app);
     }
-    LoadShellImage(target, job.second, img);
+    if (!customPath.empty()) {
+        if (!LoadIconResourceImage(customPath, customIndex, job.second, img))
+            LoadShellImage(target, job.second, img);
+    } else {
+        LoadShellImage(target, job.second, img);
+    }
     {
         std::lock_guard g(mutex_);
         cache_.activeJob.reset();
