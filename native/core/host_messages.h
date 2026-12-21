@@ -8,7 +8,7 @@ namespace atrium {
 // Effective settings changed; lParam unused, host reads SettingsServer::Current().
 constexpr UINT WM_ATRIUM_SETTINGS = WM_APP + 1;
 constexpr UINT WM_TRAY = WM_APP + 2;
-constexpr UINT WM_OPEN_SETTINGS = WM_APP + 3; // sent by a second Atrium.exe
+constexpr UINT WM_OPEN_SETTINGS = WM_APP + 3; // sent by a second AtriumGlass.exe
 constexpr UINT WM_CATALOG = WM_APP + 4;       // the app catalog has news
 constexpr UINT WM_NOTICE = WM_APP + 5;        // lParam: Notice* from the listener thread
 constexpr UINT WM_TRAY_ICONS = WM_APP + 6;    // the tray model has read the icons

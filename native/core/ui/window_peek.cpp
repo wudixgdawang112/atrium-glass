@@ -23,7 +23,7 @@ bool AppsLight()
 
 } // namespace
 
-WindowPeek::WindowPeek(HINSTANCE instance) : surface_(instance, L"Atrium Peek", false, 0, false, true)
+WindowPeek::WindowPeek(HINSTANCE instance) : surface_(instance, L"Atrium Glass Peek", false, 0, false, true)
 {
     surface_.SetGlassless(true);
     surface_.paint = [this](Canvas& c) { Paint(c); };

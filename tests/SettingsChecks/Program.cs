@@ -864,7 +864,7 @@ static JsonElement ReleaseJson(string tag, string? assetName = null, string? dig
     var obj = new JsonObject { ["tag_name"] = tag, ["html_url"] = "https://example.com/rel", ["assets"] = assets };
     return JsonDocument.Parse(obj.ToJsonString()).RootElement;
 }
-var relOk = ReleaseInfo.FromJson(ReleaseJson("v2.7.0", "Atrium-2.7.0-win-x64.zip", "sha256:abc"));
+var relOk = ReleaseInfo.FromJson(ReleaseJson("v2.7.0", "AtriumGlass-2.7.0-win-x64.zip", "sha256:abc"));
 Require(relOk.Version == new Version(2, 7, 0, 0) && relOk.Download != null && relOk.Digest == "sha256:abc",
     "ReleaseInfo.FromJson must parse v2.7.0, matching zip asset, and digest.");
 Require(ReleaseInfo.FromJson(ReleaseJson("v2.7.0+build")).Version == new Version(2, 7, 0, 0) &&
@@ -915,7 +915,7 @@ try
         "Zip exceeding uncompressed byte cap must be rejected.");
 
     string pkg = Path.Combine(temp, "pkg");
-    string coreExe = Path.Combine(pkg, "Atrium.exe");
+    string coreExe = Path.Combine(pkg, "AtriumGlass.exe");
     string indexerExe = Path.Combine(pkg, "AtriumIndexer.exe");
     string settingsExe = Path.Combine(pkg, "Settings", "Atrium.Settings.exe");
     string settingsDll = Path.Combine(pkg, "Settings", "Atrium.Settings.dll");
@@ -930,7 +930,7 @@ try
     File.Delete(settingsDll);
     ExpectThrows<IOException>(() => ReleaseValidation.ValidatePackage(pkg, v27, _ => v27), "Missing Atrium.Settings.dll must throw.");
     File.Delete(coreExe);
-    ExpectThrows<IOException>(() => ReleaseValidation.ValidatePackage(pkg, v27, _ => v27), "Missing Atrium.exe must throw.");
+    ExpectThrows<IOException>(() => ReleaseValidation.ValidatePackage(pkg, v27, _ => v27), "Missing AtriumGlass.exe must throw.");
 
     string cacheDir = Path.Combine(temp, "cache");
     string stateFile = Path.Combine(cacheDir, "ready.json");
@@ -1734,7 +1734,7 @@ finally
             "ReadPreparedRecovering must reject and clean cache-escaping ready.json.");
 
         Directory.CreateDirectory(Path.Combine(stagedPkg, "Settings"));
-        File.WriteAllText(Path.Combine(stagedPkg, "Atrium.exe"), "");
+        File.WriteAllText(Path.Combine(stagedPkg, "AtriumGlass.exe"), "");
         File.WriteAllText(Path.Combine(stagedPkg, "AtriumIndexer.exe"), "");
         File.WriteAllText(Path.Combine(stagedPkg, "Settings", "Atrium.Settings.exe"), "");
         File.WriteAllText(Path.Combine(stagedPkg, "Settings", "Atrium.Settings.dll"), "");
@@ -1754,7 +1754,7 @@ finally
 
     // 9. CoreClient.CoreStartInfo: propagate --development and normalized --data-dir only in dev mode
     {
-        string exe = @"C:\Apps\Atrium\Atrium.exe";
+        string exe = @"C:\Apps\Atrium\AtriumGlass.exe";
         var prod = CoreClient.CoreStartInfo(exe, ["Atrium.Settings.exe", "--development", "--data-dir", @"C:\tmp\iso"], development: false);
         Require(prod.FileName == exe && prod.UseShellExecute && prod.ArgumentList.Count == 0,
             "Production mode CoreStartInfo must use shell execute and ignore --data-dir.");

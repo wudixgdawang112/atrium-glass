@@ -80,7 +80,7 @@ function Write-SharedLegacyCatalog([string]$Dir, [string]$OutPath, [string]$Vers
 
 function Assert-VerifiedPackageDirectory([string]$Dir) {
     $fullRoot = [IO.Path]::GetFullPath($Dir).TrimEnd('\')
-    foreach ($req in @('Atrium.exe', 'Settings\Atrium.Settings.exe', 'Settings\Update.ps1',
+    foreach ($req in @('AtriumGlass.exe', 'Settings\Atrium.Settings.exe', 'Settings\Update.ps1',
         'Uninstall.ps1', 'locales\manifest.json', 'package-manifest.json')) {
         if (!(Test-Path -LiteralPath (Join-Path $fullRoot $req) -PathType Leaf)) {
             throw "Verified package missing required file: $req"

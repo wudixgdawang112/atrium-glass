@@ -76,7 +76,7 @@ public sealed partial class MainWindow
             ?? throw new InvalidOperationException(Loc.T("Could not send the quit request."));
         using var waitTimeout = new CancellationTokenSource(TimeSpan.FromSeconds(10));
         try { await quit.WaitForExitAsync(waitTimeout.Token); }
-        catch (OperationCanceledException) { throw new TimeoutException(Loc.T("Atrium has not quit yet. Try again later.")); }
+        catch (OperationCanceledException) { throw new TimeoutException(Loc.T("Atrium Glass has not quit yet. Try again later.")); }
         return quit.ExitCode == 0;
     }
 
@@ -113,7 +113,7 @@ public sealed partial class MainWindow
             {
                 WatchCore();
                 ShowMessage(InfoBarSeverity.Success, Loc.T("Standard user mode active"),
-                    Loc.T("Atrium is now running as a standard user."));
+                    Loc.T("Atrium Glass is now running as a standard user."));
             }
             else if (result.Error != null)
             {
@@ -167,13 +167,13 @@ public sealed partial class MainWindow
             if (!reconnected)
             {
                 ShowMessage(InfoBarSeverity.Warning, Loc.T("Could not start as administrator"),
-                    Loc.T("Atrium restarted, but the settings window could not reconnect yet. Check the status indicator."));
+                    Loc.T("Atrium Glass restarted, but the settings window could not reconnect yet. Check the status indicator."));
             }
             else if (_client.CoreElevated)
             {
                 WatchCore();
                 ShowMessage(InfoBarSeverity.Success, Loc.T("Administrator mode active"),
-                    Loc.T("Atrium is now running with administrator privileges."));
+                    Loc.T("Atrium Glass is now running with administrator privileges."));
             }
         }
         catch (System.ComponentModel.Win32Exception error) when (error.NativeErrorCode == 1223)
@@ -358,11 +358,11 @@ public sealed partial class MainWindow
         Status.IsOpen = false;
         try
         {
-            string exe = CoreClient.CoreExe() ?? throw new FileNotFoundException(Loc.T("Atrium.exe was not found"));
+            string exe = CoreClient.CoreExe() ?? throw new FileNotFoundException(Loc.T("AtriumGlass.exe was not found"));
             if (start)
             {
                 using var launched = Process.Start(CoreClient.CoreStartInfo(exe));
-                if (!await _client.ConnectAsync(8000)) throw new TimeoutException(Loc.T("Could not connect to Atrium. Try again later."));
+                if (!await _client.ConnectAsync(8000)) throw new TimeoutException(Loc.T("Could not connect to Atrium Glass. Try again later."));
                 if (_session.Closed) return;
                 await SyncConnectedStateAsync();
             }
@@ -374,7 +374,7 @@ public sealed partial class MainWindow
                 _client.Disconnect();
                 WatchCore();
                 if (!await WaitForCoreExitAsync(exe, sentQuit, oldPid))
-                    throw new InvalidOperationException(Loc.T("Atrium has not quit yet. Try again later."));
+                    throw new InvalidOperationException(Loc.T("Atrium Glass has not quit yet. Try again later."));
                 if (_session.Closed) return;
                 _client.Disconnect(coreStopped: true);
             }

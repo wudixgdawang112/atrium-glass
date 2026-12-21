@@ -72,7 +72,7 @@ LoadedAccount ReadAccountDetails()
 } // namespace
 
 StartMenu::StartMenu(HINSTANCE instance, TaskModel& tasks, AppCatalog& catalog)
-    : surface_(instance, L"Atrium Start", true),
+    : surface_(instance, L"Atrium Glass Start", true),
       tasks_(tasks),
       catalog_(catalog),
       layout_(LoadStartLayout()),

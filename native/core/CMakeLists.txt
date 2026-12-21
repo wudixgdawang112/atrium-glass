@@ -236,8 +236,8 @@ target_link_libraries(atrium_core_lib PUBLIC
     iphlpapi pdh advapi32 comctl32 icu wbemuuid secur32 winsqlite3 bcrypt dxva2 wtsapi32 rasapi32 bthprops)
 
 add_executable(atrium_core WIN32 main.cpp app_launch.cpp app_runtime.cpp app_bars.cpp app_menubar.cpp app_handlers.cpp core.rc core.manifest)
-# build/win-x64/<Config>/Atrium.exe
-set_target_properties(atrium_core PROPERTIES OUTPUT_NAME "Atrium" RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR})
+# build/win-x64/<Config>/AtriumGlass.exe
+set_target_properties(atrium_core PROPERTIES OUTPUT_NAME "AtriumGlass" RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR})
 # The interface face (D40) next to the exe, as in the package.
 set(ui_fonts MiSans-Medium.otf MiSans-Demibold.otf MiSans-Semibold.otf)
 list(TRANSFORM ui_fonts PREPEND ${CMAKE_CURRENT_SOURCE_DIR}/../../assets/fonts/)

@@ -400,7 +400,7 @@ std::vector<MenuEntry> BuildAppMenuEntries(const AppMenuEnv& env, const AppMenuT
         entries.push_back({Tr(L"Run as administrator"), CmdRunAs});
     if (!target.location.empty())
         entries.push_back({Tr(L"Open File Location"), CmdOpenLocation});
-    entries.push_back({target.pinned ? Tr(L"Unpin from Atrium") : Tr(L"Pin to Atrium"), int(target.pinned ? CmdUnpin : CmdPin)});
+    entries.push_back({target.pinned ? Tr(L"Unpin from Atrium Glass") : Tr(L"Pin to Atrium Glass"), int(target.pinned ? CmdUnpin : CmdPin)});
     if (windowsEntries && !appPath.empty())
         entries.push_back({Tr(L"Properties"), CmdProperties});
     for (size_t i = 0; i < extras.size(); ++i) {
@@ -493,7 +493,7 @@ void ShowBarContextMenu(const AppMenuEnv& env, POINT pt)
     const bool gamePaused = env.pausedForGame && env.pausedForGame();
     std::vector<MenuEntry> entries;
     if (gamePaused && env.resumeFromGamePause) {
-        entries.push_back({Tr(L"Resume Atrium (paused for game)"), CmdResumeGamePause});
+        entries.push_back({Tr(L"Resume Atrium Glass (paused for game)"), CmdResumeGamePause});
         entries.push_back({});
     }
     entries.push_back({Tr(L"Appearance Settings…"), CmdSettings});
@@ -507,7 +507,7 @@ void ShowBarContextMenu(const AppMenuEnv& env, POINT pt)
     entries.push_back({Tr(L"Desktop Widgets"), CmdWidgetsModule, widgetsOn});
     entries.push_back({Tr(L"Stage Manager"), CmdStage, stageOn});
     entries.push_back({});
-    entries.push_back({Tr(L"Quit Atrium"), CmdExit});
+    entries.push_back({Tr(L"Quit Atrium Glass"), CmdExit});
     env.menu->Open(std::move(entries), pt, BarMenuPlace(env.activeBar(), false), [env](int cmd) {
         switch (cmd) {
         case CmdResumeGamePause:

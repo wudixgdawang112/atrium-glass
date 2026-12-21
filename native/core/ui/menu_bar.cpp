@@ -63,7 +63,7 @@ bool AllowRaise(std::map<HWND, std::pair<int, ULONGLONG>>& raises, HWND target)
 } // namespace
 
 MenuBar::MenuBar(HINSTANCE instance, std::wstring display, bool ownsSources)
-    : surface_(instance, L"Atrium Menu Bar", false, 0),
+    : surface_(instance, L"Atrium Glass Menu Bar", false, 0),
       displayOverride_(std::move(display)),
       ownsSources_(ownsSources)
 {
@@ -75,7 +75,7 @@ MenuBar::MenuBar(HINSTANCE instance, std::wstring display, bool ownsSources)
     surface_.message = [this](UINT m, WPARAM w, LPARAM l, LRESULT& r) { return Message(m, w, l, r); };
 
     // Non-activatable (WS_EX_NOACTIVATE), click-through tooltip for kept-app / multi-instance hover.
-    tooltip_ = std::make_unique<Surface>(instance, L"Atrium MenuBar Tooltip", false, 6.f, false, true);
+    tooltip_ = std::make_unique<Surface>(instance, L"Atrium Glass MenuBar Tooltip", false, 6.f, false, true);
     tooltip_->SetGlassless(true);
     tooltip_->SetRadius(kTipRadius);
     tooltip_->paint = [this](Canvas& c) {

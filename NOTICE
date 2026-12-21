@@ -1,0 +1,51 @@
+Atrium Glass — third-party notices
+==================================
+
+Atrium Glass is a fork of Atrium Desktop v3.3.0.
+https://github.com/wynter-yaxley/atrium-desktop
+
+This project is distributed under the MIT License (see LICENSE). Portions
+copyright (c) 2026 wynter-yaxley and Atrium Desktop contributors;
+modifications copyright (c) 2026 Atrium Glass contributors.
+
+Third-party components and assets
+---------------------------------
+
+1. Atrium Desktop (upstream) — MIT License
+   Copyright (c) 2026 wynter-yaxley and Atrium Desktop contributors
+   Source code, documentation and the documentation images under
+   docs/images/ come from the upstream project and are used under its
+   MIT License.
+
+2. Tabler Icons — MIT License
+   Copyright (c) 2020-2026 Pawel Kuna
+   Icon masters under assets/icons/ start from Tabler Icons
+   (https://tabler.io/icons). Full license text: assets/icons/LICENSE.
+
+3. Preview photographs (assets/backgrounds/) — Unsplash License
+   Photographs by Martin Martz (@martz90), https://unsplash.com/@martz90,
+   used under the Unsplash License (https://unsplash.com/license). These
+   files are not covered by the project MIT License.
+
+4. Input-method glyph outlines — SIL Open Font License 1.1
+   Outlines embedded in native/core/render/ime_glyph_data.h and
+   settings/Atrium.Settings/ImeGlyphData.cs are taken from Noto Sans CJK SC
+   Regular (copyright Google / Adobe), used under the SIL Open Font
+   License 1.1 (https://scripts.sil.org/OFL).
+
+Not distributed in this fork
+----------------------------
+
+5. MiSans font — (c) Xiaomi Technology Co., Ltd.
+   Licensed under the MiSans font license (https://hyperos.mi.com/font/download).
+   The font files are not included in this repository or its release
+   packages. When absent, the application falls back to Segoe UI Variable
+   and the system Chinese font.
+
+6. Third-party application names and icons
+   Names and icons of third-party applications (such as WeChat, QQ, Feishu,
+   WeCom, DingTalk, NetEase Cloud Music, QQ Music, Spotify and Apple Music)
+   are trademarks of their respective owners. The upstream icon bitmap
+   files under assets/apps/ are not included in this fork; the names are
+   used only to identify the apps they belong to and are not covered by
+   the MIT License.

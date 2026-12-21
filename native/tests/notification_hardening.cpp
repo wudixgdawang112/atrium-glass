@@ -35,7 +35,7 @@ TEST(NotificationHardeningTest, AccessNoticePointsToWindowsPrivacySettings)
 {
     const Notice notice = BuildNotificationAccessNotice();
     EXPECT_EQ(notice.source, L"atrium");
-    EXPECT_EQ(notice.app, L"Atrium");
+    EXPECT_EQ(notice.app, L"Atrium Glass");
     EXPECT_FALSE(notice.unread) << "status card must not ring the bell";
     EXPECT_FALSE(notice.countUnread);
     EXPECT_EQ(notice.title, std::wstring(Tr(L"Windows notifications")));

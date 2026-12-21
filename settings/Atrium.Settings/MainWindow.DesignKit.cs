@@ -375,7 +375,7 @@ public sealed partial class MainWindow
             [Loc.T("Ring"), Loc.F("Stroke = radius × {0}", Design.ControlRingStrokeRatio),
                 Loc.T("Track ring with clockwise fill; Smooth spring")],
             [Loc.T("Badge"), Loc.F("Count {0} · dot {1} · status {2}", Design.ControlBadgeHeight, Design.ControlBadgeDot, Design.ControlBadgeStatusDot),
-                Loc.T("Red for app alerts, accent for Atrium, max 99+")],
+                Loc.T("Red for app alerts, accent for Atrium Glass, max 99+")],
             [Loc.T("Tag"), Loc.F("Height {0} · padding {1}", Design.ControlTagHeight, Design.ControlTagPadX),
                 Loc.T("Display-only capsule; interactive items use Chip")],
             [Loc.T("Keyboard shortcut"),

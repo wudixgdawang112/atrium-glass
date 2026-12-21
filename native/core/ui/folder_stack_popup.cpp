@@ -36,7 +36,7 @@ D2D1_RECT_F ManageButton(const StackPlacement& p, float scale)
 
 } // namespace
 
-FolderStackPopup::FolderStackPopup(HINSTANCE instance, FolderStackModel& model) : surface_(instance, L"Atrium Stacks", true), model_(model)
+FolderStackPopup::FolderStackPopup(HINSTANCE instance, FolderStackModel& model) : surface_(instance, L"Atrium Glass Stacks", true), model_(model)
 {
     surface_.paint = [this](Canvas& c) { Paint(c); };
     surface_.message = [this](UINT m, WPARAM w, LPARAM l, LRESULT& r) { return Message(m, w, l, r); };

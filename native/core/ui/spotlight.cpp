@@ -96,7 +96,7 @@ void Reveal(const std::wstring& path)
 } // namespace
 
 Spotlight::Spotlight(HINSTANCE instance, AppCatalog& catalog)
-    : surface_(instance, L"Atrium Spotlight", true),
+    : surface_(instance, L"Atrium Glass Spotlight", true),
       catalog_(catalog),
       field_(surface_, kCaretTimer, {{}, Icon::Search, true, false, true, kMaxQuery})
 {

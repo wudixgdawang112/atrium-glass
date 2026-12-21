@@ -38,7 +38,7 @@ template<class T = void> void DiscardPending(HWND hwnd, UINT id)
 
 } // namespace
 
-Sidebar::Sidebar(HINSTANCE instance) : surface_(instance, L"Atrium Sidebar", true), search_(surface_, kSearchCaretTimer, {})
+Sidebar::Sidebar(HINSTANCE instance) : surface_(instance, L"Atrium Glass Sidebar", true), search_(surface_, kSearchCaretTimer, {})
 {
     surface_.SetMaterial(MaterialSurface::Global);
     surface_.paint = [this](Canvas& c) { Paint(c); };

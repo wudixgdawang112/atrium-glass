@@ -1,6 +1,8 @@
-# Contributing to Atrium Desktop
+# Contributing to Atrium Glass
 
-Thanks for your interest. The most valuable contributions to Atrium right now are:
+_Atrium Glass is a fork of Atrium Desktop; CI notes below describe the upstream workflow and no CI is configured in this fork._
+
+Thanks for your interest. The most valuable contributions to Atrium Glass right now are:
 
 - **Reports from other machines**: stable Windows 11 builds, multiple monitors, HDR, high refresh rates, desktop icons enabled, AMD/NVIDIA-only systems. Describe what you saw and attach `%LOCALAPPDATA%\Atrium\logs\core.log` to an issue.
 - **Design review**: the design guidelines are in [docs/DESIGN_EN.md](docs/DESIGN_EN.md) ([简体中文](docs/DESIGN.md)), the control library in [docs/CONTROLS_EN.md](docs/CONTROLS_EN.md) ([简体中文](docs/CONTROLS.md)), and the icon masters in [assets/icons](assets/icons).
@@ -8,7 +10,7 @@ Thanks for your interest. The most valuable contributions to Atrium right now ar
 
 ## Ground rules
 
-- Atrium must never require disabling security features, replacing system files, injecting into Explorer or DWM, or killing Explorer. Proposals that depend on these will not be merged into the core.
+- Atrium Glass must never require disabling security features, replacing system files, injecting into Explorer or DWM, or killing Explorer. Proposals that depend on these will not be merged into the core.
 - Prefer public, documented Windows APIs. If an undocumented behaviour is unavoidable, isolate it behind a compatibility module and explain it in the pull request.
 - Report results honestly: a test is `PASS`, `FAIL` or `SKIP`. Missing hardware is a skip, not "should work".
 - Do not commit screenshots or data that show other people's windows, notifications or personal content. Use `ATRIUM_PRIVACY=1` and a synthetic backdrop for images.
@@ -87,7 +89,7 @@ If your change touches `Update.ps1`, `Uninstall.ps1`, or packaging scripts, also
 ```powershell
 ./tools/tests/update.tests.ps1            # optional: -CandidateZipPath <zip>
 ./tools/tests/uninstall.tests.ps1
-./tools/verify-package.ps1 -ZipPath <zip> # exit any running Atrium instance first or omit -SmokeStart
+./tools/verify-package.ps1 -ZipPath <zip> # exit any running Atrium Glass instance first or omit -SmokeStart
 ```
 
 ## Pull requests

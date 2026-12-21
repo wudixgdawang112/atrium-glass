@@ -743,8 +743,8 @@ bool DesktopWidgets::EnsureEditHost()
         RegisterClassExW(&wc);
         registered = true;
     }
-    editHost_ = CreateWindowExW(WS_EX_TOOLWINDOW | WS_EX_LAYERED | WS_EX_TRANSPARENT, kEditHostClass, L"Atrium Widget Edit Host", WS_POPUP, 0, 0, 1, 1, nullptr,
-                                nullptr, instance_, nullptr);
+    editHost_ = CreateWindowExW(WS_EX_TOOLWINDOW | WS_EX_LAYERED | WS_EX_TRANSPARENT, kEditHostClass, L"Atrium Glass Widget Edit Host", WS_POPUP, 0, 0, 1, 1,
+                                nullptr, nullptr, instance_, nullptr);
     if (!editHost_)
         return false;
     SetWindowLongPtrW(editHost_, GWLP_USERDATA, reinterpret_cast<LONG_PTR>(this));

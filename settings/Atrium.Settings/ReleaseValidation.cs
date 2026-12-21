@@ -86,7 +86,7 @@ internal static class ReleaseValidation
         Func<string, Version>? versionReader = null,
         Func<string, string>? localize = null)
     {
-        string core = Path.Combine(directory, "Atrium.exe");
+        string core = Path.Combine(directory, "AtriumGlass.exe");
         string indexer = Path.Combine(directory, "AtriumIndexer.exe");
         string settings = Path.Combine(directory, "Settings", "Atrium.Settings.exe");
         string settingsDll = Path.ChangeExtension(settings, ".dll");

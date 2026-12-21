@@ -405,7 +405,7 @@ IconImage ResolveNoticeIcon(const NoticeActionEnv& env, const Notice& n)
 {
     constexpr int kIconPx = 96;
     if (n.source == L"atrium" || n.source == L"atrium-update" || n.source == L"test" ||
-        (n.appId.empty() && !n.app.empty() && _wcsicmp(n.app.c_str(), L"Atrium") == 0))
+        (n.appId.empty() && !n.app.empty() && (_wcsicmp(n.app.c_str(), L"Atrium Glass") == 0 || _wcsicmp(n.app.c_str(), L"Atrium") == 0)))
         return ResolveSelfNoticeIcon(kIconPx);
 
     const std::wstring aumid(NoticeAumidView(n));
@@ -564,7 +564,7 @@ bool PostLaunchpadShortcutNotice(bool added, std::wstring_view undoToken)
         return false;
     Notice notice;
     notice.source = L"atrium";
-    notice.app = L"Atrium";
+    notice.app = L"Atrium Glass";
     notice.title = added ? Tr(L"Added to Launchpad") : Tr(L"Already in Launchpad");
     notice.body = std::wstring(Tr(L"Moved to the Recycle Bin")) + L"  \u00B7  " + Tr(L"Revert");
     notice.action = std::wstring(kLaunchpadUndoAction) + std::wstring(undoToken);
@@ -614,7 +614,7 @@ bool PostLaunchpadImportNotice(size_t added, size_t existing, size_t skipped, st
     const NoticeText text = FormatLaunchpadImportNotice(added, existing, skipped, !undoToken.empty(), hiddenSystemIcons, alreadyHiddenSystemIcons);
     Notice notice;
     notice.source = L"atrium";
-    notice.app = L"Atrium";
+    notice.app = L"Atrium Glass";
     notice.title = text.title;
     notice.body = text.body;
     if (!undoToken.empty())

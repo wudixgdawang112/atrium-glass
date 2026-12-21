@@ -387,7 +387,7 @@ public sealed partial class MainWindow
         var ink = MenuBarInk(light, Design.InkText);
         MainMenuBar.MenuBarPreviewLeft.Children.Clear();
         if (CurrentSettings.MenuBarItems.Contains("atrium"))
-            MainMenuBar.MenuBarPreviewLeft.Children.Add(MenuBarText("Atrium", ink, "TitleFont"));
+            MainMenuBar.MenuBarPreviewLeft.Children.Add(MenuBarText("Atrium Glass", ink, "TitleFont"));
         foreach (string id in MenuBarLeftButtons.Where(CurrentSettings.MenuBarItems.Contains))
             MainMenuBar.MenuBarPreviewLeft.Children.Add(MenuBarText(Loc.T(id == "settings" ? "Settings" : "Files"), ink));
         MainMenuBar.MenuBarPreviewRight.Children.Clear();

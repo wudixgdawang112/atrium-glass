@@ -1,4 +1,4 @@
-// Command-line token parsing for Atrium.exe and launch argument formatting for Atrium.Settings.exe.
+// Command-line token parsing for AtriumGlass.exe and launch argument formatting for Atrium.Settings.exe.
 #pragma once
 
 #include <windows.h>

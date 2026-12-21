@@ -11,7 +11,7 @@
         <StackPanel>
             <TextBlock Text="Menu bar" Style="{StaticResource SectionStyle}" />
             <local:ToggleTile x:Name="MenuBarSwitch" x:FieldModifier="internal" Title="Menu bar" SwitchName="Menu bar" Flat="True"
-                              Note="A menu bar at the top of the main display, as on macOS: Atrium at the left opens these settings, the status and time are on the right. Maximized windows end below it." />
+                              Note="A menu bar at the top of the main display, as on macOS: Atrium Glass at the left opens these settings, the status and time are on the right. Maximized windows end below it." />
             <!-- When it steps aside, as the taskbar's Visibility: never keeps its strip, fullscreen takes it for a maximized or full-screen window -->
             <StackPanel Style="{StaticResource FlatRowStyle}">
                 <TextBlock Text="Visibility" Style="{StaticResource RowTitleStyle}" />
@@ -47,7 +47,7 @@
         </StackPanel>
         <StackPanel x:Name="MenuBarItemTiles" x:FieldModifier="internal">
             <TextBlock Text="Show on the menu bar" Style="{StaticResource SectionStyle}" />
-            <local:ToggleTile Tag="atrium" Title="Atrium" SwitchName="Atrium" Flat="True"
+            <local:ToggleTile Tag="atrium" Title="Atrium Glass" SwitchName="Atrium Glass" Flat="True"
                               Note="At the left, where macOS has its Apple menu: a click opens these settings." />
             <local:ToggleTile Tag="settings" Title="Settings" SwitchName="Settings" Flat="True"
                               Note="Opens Windows' Settings." />

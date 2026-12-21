@@ -67,7 +67,7 @@ std::unordered_map<const WindowPreview*, PreviewIconCache>& PreviewCaches()
 
 } // namespace
 
-WindowPreview::WindowPreview(HINSTANCE instance) : surface_(instance, L"Atrium Window Previews", false), peek_(instance)
+WindowPreview::WindowPreview(HINSTANCE instance) : surface_(instance, L"Atrium Glass Window Previews", false), peek_(instance)
 {
     surface_.paint = [this](Canvas& c) { Paint(c); };
     surface_.message = [this](UINT m, WPARAM w, LPARAM l, LRESULT& r) { return Message(m, w, l, r); };

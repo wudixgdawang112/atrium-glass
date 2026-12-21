@@ -1,5 +1,7 @@
 # Atrium 图标库
 
+> 说明：本文档沿用上游 Atrium Desktop 的术语，文中「Atrium」均指 **Atrium Glass**。
+
 [English](ICONS_EN.md)　·　[设计规范](DESIGN.md)　·　[控件库](CONTROLS.md)
 
 Atrium 的每一个图标都来自同一套母版，按同一套规则画，一个含义只对应一个图标。本文定义图标的画法、尺寸、颜色、命名与含义；尺寸档位与图标框的系统规则见[设计规范 §7](DESIGN.md#7-图标)，用到图标的控件见[控件库](CONTROLS.md)。

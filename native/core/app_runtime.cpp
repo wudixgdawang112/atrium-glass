@@ -332,7 +332,7 @@ void AddTrayIcon()
     nid.uCallbackMessage = WM_TRAY;
     nid.hIcon = static_cast<HICON>(
         LoadImageW(g_app.instance, MAKEINTRESOURCEW(IDI_ATRIUM), IMAGE_ICON, GetSystemMetrics(SM_CXSMICON), GetSystemMetrics(SM_CYSMICON), LR_DEFAULTCOLOR));
-    wcscpy_s(nid.szTip, L"Atrium");
+    wcscpy_s(nid.szTip, L"Atrium Glass");
     bool modifiedExisting = false;
     DWORD addErr = 0;
     g_app.trayAdded = TryRegisterTrayIcon(

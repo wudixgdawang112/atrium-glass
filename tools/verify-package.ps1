@@ -17,7 +17,7 @@ if ($DesktopCycles -and (!$SmokeStart -or $SkipRunningProcessCheck)) { throw 'De
 if ($RecoveryDirectory -and !$DesktopCycles) { throw 'Resource recovery needs -DesktopCycles.' }
 if ($UiaTimeoutMs -lt 100) { throw "UiaTimeoutMs must be >= 100 (got $UiaTimeoutMs)." }
 if (!$ZipPath) {
-    $candidates = @(Get-ChildItem -LiteralPath (Join-Path $Root 'dist') -Filter 'Atrium-*-win-x64.zip' -ErrorAction SilentlyContinue)
+    $candidates = @(Get-ChildItem -LiteralPath (Join-Path $Root 'dist') -Filter 'AtriumGlass-*-win-x64.zip' -ErrorAction SilentlyContinue)
     if ($candidates.Count -ne 1) { throw "Expected 1 package zip in dist/, found $($candidates.Count)." }
     $ZipPath = $candidates[0].FullName
 }
@@ -32,7 +32,7 @@ try {
     Add-Type -AssemblyName System.IO.Compression.FileSystem
     [IO.Compression.ZipFile]::ExtractToDirectory($ZipPath, $temp)
     $pkg = Join-Path $temp 'Atrium'; if (!(Test-Path -LiteralPath $pkg -PathType Container)) { $pkg = $temp }
-    $required = @('Atrium.exe', 'AtriumIndexer.exe', 'Settings\Atrium.Settings.exe', 'Settings\Atrium.Settings.dll',
+    $required = @('AtriumGlass.exe', 'AtriumIndexer.exe', 'Settings\Atrium.Settings.exe', 'Settings\Atrium.Settings.dll',
         'Settings\Update.ps1', 'Uninstall.ps1', 'LICENSE', 'locales\manifest.json', 'package-manifest.json')
     foreach ($rel in $required) {
         if (!(Test-Path -LiteralPath (Join-Path $pkg $rel) -PathType Leaf)) { throw "Missing package file: $rel" }
@@ -86,7 +86,7 @@ try {
     if ($testLocales.Count -gt 0) { throw "Test locale files found in package: $($testLocales.Name -join ', ')" }
     $manifest = Get-Content -LiteralPath (Join-Path $pkg 'locales\manifest.json') -Raw -Encoding UTF8 | ConvertFrom-Json
     foreach ($lang in @($manifest.languages)) { if ($lang.tag -like 'x-*') { throw "Test locale tag found in manifest: $($lang.tag)" } }
-    foreach ($bin in @('Atrium.exe', 'AtriumIndexer.exe', 'Settings\Atrium.Settings.dll')) {
+    foreach ($bin in @('AtriumGlass.exe', 'AtriumIndexer.exe', 'Settings\Atrium.Settings.dll')) {
         $info = [Diagnostics.FileVersionInfo]::GetVersionInfo((Join-Path $pkg $bin))
         if ("$($info.FileMajorPart).$($info.FileMinorPart).$($info.FileBuildPart)" -ne $expectedVersion) { throw "$bin version != $expectedVersion." }
     }
@@ -98,8 +98,8 @@ try {
     if ($indexerInfo.FilePrivatePart -ne $expectedIndexerBuild) {
         throw "AtriumIndexer.exe FilePrivatePart $($indexerInfo.FilePrivatePart) != kIndexerBuild $expectedIndexerBuild."
     }
-    $exeBytes = (Get-Item -LiteralPath (Join-Path $pkg 'Atrium.exe')).Length
-    if ($exeBytes -gt 10MB) { throw "Atrium.exe exceeds 10 MB limit: $exeBytes bytes." }
+    $exeBytes = (Get-Item -LiteralPath (Join-Path $pkg 'AtriumGlass.exe')).Length
+    if ($exeBytes -gt 10MB) { throw "AtriumGlass.exe exceeds 10 MB limit: $exeBytes bytes." }
     $indexerBytes = (Get-Item -LiteralPath (Join-Path $pkg 'AtriumIndexer.exe')).Length
     if ($indexerBytes -gt 4MB) { throw "AtriumIndexer.exe exceeds 4 MB limit: $indexerBytes bytes." }
     $zipBytes = (Get-Item -LiteralPath $ZipPath).Length
@@ -146,9 +146,9 @@ try {
             return $arg
         }
         if (!$SkipRunningProcessCheck) {
-            $running = @(Get-Process -Name Atrium -ErrorAction SilentlyContinue)
+            $running = @(Get-Process -Name AtriumGlass -ErrorAction SilentlyContinue)
             if ($running.Count -gt 0) {
-                throw "Atrium is already running (PID: $($running.Id -join ', ')); stop it before -SmokeStart."
+                throw "Atrium Glass is already running (PID: $($running.Id -join ', ')); stop it before -SmokeStart."
             }
             $runningSettings = @(Get-Process -Name 'Atrium.Settings' -ErrorAction SilentlyContinue)
             if ($runningSettings.Count -gt 0) {
@@ -496,7 +496,7 @@ namespace AtriumVerify
         $smokeSettingsPath = [IO.Path]::GetFullPath((Join-Path $smokeDataDir 'settings.json'))
         $logPath = Join-Path $smokeDataDir 'logs\core.log'
         $settingsLogPath = Join-Path $smokeDataDir 'logs\settings.log'
-        $core = Join-Path $pkgFull 'Atrium.exe'
+        $core = Join-Path $pkgFull 'AtriumGlass.exe'
         $settingsExe = Join-Path $pkgFull 'Settings\Atrium.Settings.exe'
         $eventName = 'Local\Atrium.Update.Core.' + [Guid]::NewGuid().ToString('N')
         $ready = New-Object System.Threading.EventWaitHandle($false, [Threading.EventResetMode]::ManualReset, $eventName)
@@ -562,7 +562,8 @@ namespace AtriumVerify
             $coreMs = $startup.ElapsedMilliseconds
             $exited = $proc.HasExited
             if (!$readyOk -or $exited) {
-                throw "Atrium.exe failed smoke startup (ready=$readyOk, exited=$exited" + $(if ($exited) { ", exitCode=$($proc.ExitCode)" } else { '' }) + ').'
+                $exitDetail = if ($exited) { ", exitCode=$($proc.ExitCode)" } else { '' }
+                throw "AtriumGlass.exe failed smoke startup (ready=$readyOk, exited=$exited$exitDetail)."
             }
             $effectivePipe = if ($PipeName) { $PipeName } else { "Atrium.Core.$([Diagnostics.Process]::GetCurrentProcess().SessionId)" }
             $pipe = New-Object System.IO.Pipes.NamedPipeClientStream('.', $effectivePipe, [System.IO.Pipes.PipeDirection]::InOut)
@@ -763,7 +764,7 @@ namespace AtriumVerify
                 $exitDone = $exit.WaitForExit(15000)
                 $exitCode = if ($exitDone) { $exit.ExitCode } else { 'timeout' }
                 if (!$exitDone -or $exitCode -ne 0 -or !$proc.WaitForExit(15000)) {
-                    throw "Atrium.exe --exit failed (exitCode=$exitCode, exited=$($proc.HasExited))."
+                    throw "AtriumGlass.exe --exit failed (exitCode=$exitCode, exited=$($proc.HasExited))."
                 }
             } finally {
                 $exit.Dispose()

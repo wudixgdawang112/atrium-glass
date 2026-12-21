@@ -400,11 +400,14 @@ bool ResolveDesktopAppId(const std::wstring& value, const std::vector<CatalogApp
 bool ResolveDesktopAppLink(const std::wstring& value, const std::vector<CatalogApp>& apps, CatalogApp& out)
 {
     std::wstring expanded = ExpandKnownEnvFolders(value);
-    // Start layouts exported before the rename still refer to this shortcut.
-    constexpr std::wstring_view kLegacy = L"\\Atrium.Core.lnk";
-    if (GetFileAttributesW(expanded.c_str()) == INVALID_FILE_ATTRIBUTES && expanded.size() >= kLegacy.size() &&
-        SameText(expanded.substr(expanded.size() - kLegacy.size()), std::wstring(kLegacy)))
-        expanded.replace(expanded.size() - kLegacy.size(), kLegacy.size(), L"\\Atrium.lnk");
+    // Start layouts exported before the rename still refer to these shortcuts.
+    for (const std::wstring_view legacy : {std::wstring_view(L"\\Atrium.Core.lnk"), std::wstring_view(L"\\Atrium.lnk")}) {
+        if (GetFileAttributesW(expanded.c_str()) != INVALID_FILE_ATTRIBUTES || expanded.size() < legacy.size() ||
+            !SameText(expanded.substr(expanded.size() - legacy.size()), std::wstring(legacy)))
+            continue;
+        expanded.replace(expanded.size() - legacy.size(), legacy.size(), L"\\Atrium Glass.lnk");
+        break;
+    }
     if (GetFileAttributesW(expanded.c_str()) == INVALID_FILE_ATTRIBUTES) {
         Log(L"catalog: start pin %s not found", value.c_str());
         return false;

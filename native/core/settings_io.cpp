@@ -492,7 +492,7 @@ bool SaveSettingsTo(const std::wstring& path, const Settings& s, std::wstring* e
     if (state == SettingsFileState::FutureVersion) {
         Log(L"settings: refused to overwrite %s (version %.0f > %d)", path.c_str(), fileVersion, Settings::kVersion);
         if (error)
-            *error = TrFormat(L"Could not save %s: settings file uses a newer format version (v%.0f > v%d). Update Atrium before saving.", path.c_str(),
+            *error = TrFormat(L"Could not save %s: settings file uses a newer format version (v%.0f > v%d). Update Atrium Glass before saving.", path.c_str(),
                               fileVersion, Settings::kVersion);
         return false;
     }
@@ -517,7 +517,7 @@ bool SaveSettingsTo(const std::wstring& path, const Settings& s, std::wstring* e
             // Below medium integrity (an executable carrying a Low label) nothing in the profile is writable.
             if (LowIntegrity())
                 *error += Tr(
-                    L"\nAtrium is running at low integrity and cannot write to your profile. Unzip it to an ordinary folder (such as D:\\\\Atrium), make sure Atrium.exe has no Low integrity label, then start it again.");
+                    L"\nAtrium Glass is running at low integrity and cannot write to your profile. Unzip it to an ordinary folder (such as D:\\\\Atrium Glass), make sure AtriumGlass.exe has no Low integrity label, then start it again.");
         }
         return false;
     }

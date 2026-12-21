@@ -645,7 +645,7 @@ internal static class StubSettings
 
     $coreOut = & $csc /nologo /optimize+ /target:winexe `
         /reference:System.dll,System.Drawing.dll,System.Web.Extensions.dll,System.Windows.Forms.dll `
-        "/out:$(Join-Path $stubDir 'Atrium.exe')" $stubCoreCs 2>&1
+        "/out:$(Join-Path $stubDir 'AtriumGlass.exe')" $stubCoreCs 2>&1
     if ($LASTEXITCODE -ne 0) { throw "Failed to compile StubCore: $($coreOut -join "`n")" }
     $idxOut = & $csc /nologo /optimize+ /target:exe `
         "/out:$(Join-Path $stubDir 'AtriumIndexer.exe')" $stubIndexerCs 2>&1
@@ -672,7 +672,7 @@ internal static class StubSettings
     $manifestJson = ([ordered]@{ schema = 1; version = $expectedVersion; files = $entries } | ConvertTo-Json -Depth 4) -replace "`r`n", "`n"
     Write-Utf8File (Join-Path $stubFull 'package-manifest.json') ($manifestJson + "`n") $false
 
-    $stubZip = Join-Path $fixtureRoot "Atrium-$expectedVersion-win-x64.zip"
+    $stubZip = Join-Path $fixtureRoot "AtriumGlass-$expectedVersion-win-x64.zip"
     Add-Type -AssemblyName System.IO.Compression.FileSystem
     [IO.Compression.ZipFile]::CreateFromDirectory($stubDir, $stubZip, [IO.Compression.CompressionLevel]::Optimal, $true)
 
@@ -697,7 +697,7 @@ internal static class StubSettings
     }
     $badManifest = ([ordered]@{ schema = 1; version = $expectedVersion; files = $badEntries } | ConvertTo-Json -Depth 4) -replace "`r`n", "`n"
     Write-Utf8File (Join-Path $badIndexerDir 'package-manifest.json') ($badManifest + "`n") $false
-    $badIdxZip = Join-Path $fixtureRoot "Atrium-$expectedVersion-bad-indexer.zip"
+    $badIdxZip = Join-Path $fixtureRoot "AtriumGlass-$expectedVersion-bad-indexer.zip"
     [IO.Compression.ZipFile]::CreateFromDirectory($badIndexerDir, $badIdxZip, [IO.Compression.CompressionLevel]::Optimal, $true)
     $badChild = Start-VerifyChild $pwshExe @('-ZipPath', "`"$badIdxZip`"") (Join-Path $fixtureRoot 'badidx.out') (Join-Path $fixtureRoot 'badidx.err')
     try {
@@ -713,20 +713,20 @@ internal static class StubSettings
     } finally { $badChild.Process.Dispose() }
 
     # Invalid --data-dir must exit non-zero without touching sentinel
-    $badProc = Start-Process -FilePath (Join-Path $stubDir 'Atrium.exe') -ArgumentList '--development --data-dir relative\bad' `
+    $badProc = Start-Process -FilePath (Join-Path $stubDir 'AtriumGlass.exe') -ArgumentList '--development --data-dir relative\bad' `
         -WindowStyle Hidden -PassThru
     try {
         if (!$badProc.WaitForExit(10000) -or $badProc.ExitCode -eq 0) {
-            throw "Stub Atrium.exe accepted invalid --data-dir (exit=$($badProc.ExitCode))."
+            throw "Stub AtriumGlass.exe accepted invalid --data-dir (exit=$($badProc.ExitCode))."
         }
     } finally { $badProc.Dispose() }
     Assert-SentinelUnchanged 'invalid --data-dir rejection'
 
-    $hostRunning = (@(Get-Process -Name Atrium -ErrorAction SilentlyContinue).Count -gt 0) -or
+    $hostRunning = (@(Get-Process -Name AtriumGlass -ErrorAction SilentlyContinue).Count -gt 0) -or
         (@(Get-Process -Name 'Atrium.Settings' -ErrorAction SilentlyContinue).Count -gt 0)
     if ($hostRunning) {
         if ($RequireRealPackage) {
-            throw 'Cannot run -RequireRealPackage while Atrium or Atrium.Settings is already running.'
+            throw 'Cannot run -RequireRealPackage while Atrium Glass or Atrium.Settings is already running.'
         }
         $guardChild = Start-VerifyChild $pwshExe @('-ZipPath', "`"$stubZip`"", '-SmokeStart') `
             (Join-Path $fixtureRoot 'guard.out') (Join-Path $fixtureRoot 'guard.err')
@@ -758,7 +758,7 @@ internal static class StubSettings
         if (!$hostRunning) {
             Invoke-ThreeSentinelSuite $candFull $pwshExe $false 'real-pwsh'
         } else {
-            Write-Host 'Host Atrium is running; skipped live -SmokeStart on candidate zip (stub + guard verified).'
+            Write-Host 'Host Atrium Glass is running; skipped live -SmokeStart on candidate zip (stub + guard verified).'
         }
     } elseif ($RequireRealPackage) {
         throw '-RequireRealPackage requires -CandidateZipPath.'

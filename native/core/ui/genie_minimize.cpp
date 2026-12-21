@@ -214,7 +214,7 @@ LRESULT CALLBACK GenieMinimize::OverlayProc(HWND hwnd, UINT msg, WPARAM wParam, 
 
 GenieMinimize::GenieMinimize(HINSTANCE instance, std::function<std::optional<RECT>(HWND)> target, std::function<bool(HWND)> skip)
     : instance_(instance),
-      surface_(instance, L"Atrium Genie", false, 0, false, true),
+      surface_(instance, L"Atrium Glass Genie", false, 0, false, true),
       snapshots_(surface_.Hwnd(), WM_GENIE_PICTURE),
       target_(std::move(target)),
       skip_(std::move(skip))
@@ -271,7 +271,7 @@ void GenieMinimize::EnsureOverlayWindow()
         registered = true;
     }
     hwOverlay_ = CreateWindowExW(WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE | WS_EX_TOPMOST | WS_EX_NOREDIRECTIONBITMAP | WS_EX_TRANSPARENT | WS_EX_LAYERED,
-                                 kOverlayClass, L"Atrium Genie Overlay", WS_POPUP, 0, 0, 1, 1, nullptr, nullptr, instance_, nullptr);
+                                 kOverlayClass, L"Atrium Glass Genie Overlay", WS_POPUP, 0, 0, 1, 1, nullptr, nullptr, instance_, nullptr);
     if (hwOverlay_) {
         SetLayeredWindowAttributes(hwOverlay_, 0, 255, LWA_ALPHA);
         SetWindowLongPtrW(hwOverlay_, GWLP_USERDATA, reinterpret_cast<LONG_PTR>(this));

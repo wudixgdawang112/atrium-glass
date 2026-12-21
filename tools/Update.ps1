@@ -250,7 +250,7 @@ function Start-Verified([string]$Executable, [string]$Kind, [string]$Arguments) 
             if (!(Test-AppControlBlock $_.Exception.Message)) { throw }
             # The release is not code-signed; each version's new files have no reputation yet.
             throw ("Windows 应用程序控制阻止了新版 $Kind 运行，已保留旧版本。新版文件没有代码签名，可能被智能应用控制或单位的应用控制策略拦截：" +
-                   "可在 Windows 安全中心 › 应用和浏览器控制 › 智能应用控制中查看；单位电脑请联系管理员放行 Atrium 所在目录。（$($_.Exception.Message.Trim())）")
+                   "可在 Windows 安全中心 › 应用和浏览器控制 › 智能应用控制中查看；单位电脑请联系管理员放行 Atrium Glass 所在目录。（$($_.Exception.Message.Trim())）")
         }
         $started.Add($process)
         $until = [DateTime]::UtcNow.AddSeconds($StartupTimeoutSeconds)
@@ -412,10 +412,11 @@ try {
         $installMutexAcquired = $true
     }
     if (!$installMutexAcquired) { throw '当前安装目录正在执行另一项更新或卸载，请等待其完成后重试。' }
-    foreach ($root in @($install, $package)) {
-        if (!(Test-Path -LiteralPath (Join-Path $root 'Atrium.exe')) -or
-            !(Test-Path -LiteralPath (Join-Path $root 'Settings\Atrium.Settings.exe'))) { throw '找不到完整的 Atrium 程序文件。' }
-    }
+    if (!(Test-Path -LiteralPath (Join-Path $package 'AtriumGlass.exe')) -or
+        !(Test-Path -LiteralPath (Join-Path $package 'Settings\Atrium.Settings.exe'))) { throw '找不到完整的 Atrium Glass 程序文件。' }
+    if (!(Test-Path -LiteralPath (Join-Path $install 'Settings\Atrium.Settings.exe')) -or
+        (!(Test-Path -LiteralPath (Join-Path $install 'AtriumGlass.exe')) -and
+         !(Test-Path -LiteralPath (Join-Path $install 'Atrium.exe')))) { throw '找不到完整的 Atrium Glass 程序文件。' }
     $newFiles = Read-PackageManifest $package '新安装包' -VerifyHashes
     $oldManifestPath = Join-Path $install 'package-manifest.json'
     $hasOldManifest = Test-Path -LiteralPath $oldManifestPath -PathType Leaf
@@ -484,12 +485,12 @@ try {
     }
     $settingsProcess = Get-Process -Id $WaitForProcessId -ErrorAction SilentlyContinue
     if ($settingsProcess -and !$settingsProcess.WaitForExit(30000)) { throw '设置中心尚未退出，更新未安装。' }
-    $coreExe = Join-Path $install 'Atrium.exe'
+    $coreExe = Join-Path $install 'AtriumGlass.exe'
     $coreRunning = @(Get-InstallProcesses | Where-Object { $_.Path -and [string]::Equals($_.Path, $coreExe, [StringComparison]::OrdinalIgnoreCase) })
     if ($StartCore -eq '1' -or $coreRunning.Count -gt 0) {
         $quit = Start-Process -FilePath $coreExe -ArgumentList '--exit' -WorkingDirectory $workingDirectory -WindowStyle Hidden -PassThru
         try {
-            if (!$quit.WaitForExit(15000) -or $quit.ExitCode -ne 0) { throw 'Atrium 尚未正常退出，更新未安装。' }
+            if (!$quit.WaitForExit(15000) -or $quit.ExitCode -ne 0) { throw 'Atrium Glass 尚未正常退出，更新未安装。' }
         } finally { $quit.Dispose() }
         $coreStopped = $true
     }
@@ -529,7 +530,7 @@ try {
         Move-SingleFile (Join-Path $incoming $rel) $target
         $placed.Add($rel)
     }
-    if ($StartCore -eq '1') { Start-Verified (Join-Path $install 'Atrium.exe') 'Core' '' }
+    if ($StartCore -eq '1') { Start-Verified (Join-Path $install 'AtriumGlass.exe') 'Core' '' }
     $settingsArguments = if ($StartCore -eq '1') { '--page about --require-core-ready' } else { '--page about' }
     Start-Verified (Join-Path $install 'Settings\Atrium.Settings.exe') 'Settings' $settingsArguments
     foreach ($process in $started) {
@@ -556,7 +557,7 @@ try {
         $rollbackErrors = New-Object 'System.Collections.Generic.List[string]'
         if ($incomingStarted) {
             try {
-                $newCore = Join-Path $install 'Atrium.exe'
+                $newCore = Join-Path $install 'AtriumGlass.exe'
                 if ($StartCore -eq '1' -and (Test-Path -LiteralPath $newCore)) {
                     $quit = Start-Process -FilePath $newCore -ArgumentList '--exit' -WorkingDirectory $workingDirectory -WindowStyle Hidden -PassThru
                     try { [void]$quit.WaitForExit(8000) } finally { $quit.Dispose() }
@@ -602,7 +603,7 @@ try {
         Remove-ConfirmedTempDirectories
     }
     if ($installMutexAcquired -and !$confirmed -and (!$backupStarted -or $restored)) {
-        $restoredCore = Join-Path $install 'Atrium.exe'; $backupCore = Join-Path $backup 'Atrium.exe'
+        $restoredCore = Join-Path $install 'AtriumGlass.exe'; $backupCore = Join-Path $backup 'AtriumGlass.exe'
         if ($coreStopped -and $StartCore -eq '1' -and (Test-Path -LiteralPath $restoredCore) -and !(Test-Path -LiteralPath $backupCore)) {
             try { Start-Process -FilePath $restoredCore -WorkingDirectory $workingDirectory -WindowStyle Hidden } catch { Write-Warning $_.Exception.Message }
         }

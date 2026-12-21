@@ -78,8 +78,10 @@ bool MatchesExpectedExecutable(HANDLE process, const std::wstring& expectedExePa
     const std::wstring actual = ProcessImagePath(process);
     if (actual.empty())
         return false;
-    if (expectedExePath.empty())
-        return FoldCase(FileBaseName(actual)) == L"atrium.exe";
+    if (expectedExePath.empty()) {
+        const std::wstring name = FoldCase(FileBaseName(actual));
+        return name == L"atriumglass.exe" || name == L"atrium.exe";
+    }
     if (expectedExePath.find_first_of(L"\\/") != std::wstring::npos)
         return FoldCase(actual) == FoldCase(expectedExePath);
     return FoldCase(FileBaseName(actual)) == FoldCase(expectedExePath);

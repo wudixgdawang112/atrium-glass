@@ -1,5 +1,7 @@
 # Tray：数据依据、点击与验收
 
+> 说明：本文档沿用上游 Atrium Desktop 的术语，文中「Atrium」均指 **Atrium Glass**。
+
 本次只改托盘读取、分发及面板交互。`tray_match.h/.cpp`、`tray_click.h` 不包含 Windows 头文件；`tray_model.cpp` 是 Win32/UIA 适配层。**公开接口不能提供托盘图标的完整身份、实时位图和应用动作回执，所以这里记录证据及不确定性，不承诺任意 Windows 版本、任意程序的完美镜像。**
 
 ## 原流程与本次修正

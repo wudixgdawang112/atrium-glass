@@ -15,7 +15,7 @@ internal static class ReleaseInstaller
 {
     internal sealed record Prepared(string Tag, string Version, string Directory);
     internal static string InstallDirectory => Path.GetDirectoryName(CoreClient.CoreExe()
-        ?? throw new IOException(Loc.T("Could not find the Atrium program folder.")))!;
+        ?? throw new IOException(Loc.T("Could not find the Atrium Glass program folder.")))!;
     internal static string CacheDirectory => Path.Combine(Path.GetDirectoryName(CoreClient.SettingsPath)!, "Updates",
         Convert.ToHexString(SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(InstallDirectory.ToUpperInvariant())))[..16]);
     private static string StatePath => Path.Combine(CacheDirectory, "ready.json");
@@ -224,7 +224,7 @@ internal static class ReleaseInstaller
         if (Directory.Exists(WorkDirectory)) Directory.Delete(WorkDirectory, true);
         File.Delete(StatePath);
         Directory.CreateDirectory(WorkDirectory);
-        using var job = BitsTransfer.Create("Atrium update " + Path.GetFileName(CacheDirectory));
+        using var job = BitsTransfer.Create("Atrium Glass update " + Path.GetFileName(CacheDirectory));
         try
         {
             SaveJson(DownloadPath, new Download(release, job.Id));
@@ -270,7 +270,7 @@ internal static class ReleaseInstaller
             File.Delete(zip); // damaged: a retry downloads it again
             throw;
         }
-        string root = File.Exists(Path.Combine(unpacked, "Atrium.exe")) ? unpacked : Path.Combine(unpacked, "Atrium");
+        string root = File.Exists(Path.Combine(unpacked, "AtriumGlass.exe")) ? unpacked : Path.Combine(unpacked, "Atrium");
         ValidatePackage(root, pending.Release.Version);
         SaveJson(StatePath, new Prepared(pending.Release.Tag, pending.Release.Version.ToString(), root));
         File.Delete(DownloadPath);

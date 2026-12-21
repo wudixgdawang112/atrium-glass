@@ -1,5 +1,7 @@
 # Atrium Design Guidelines
 
+> Note: this document keeps the upstream Atrium Desktop terminology and document version (3.1, independent of product version 4.0.0); "Atrium" refers to **Atrium Glass**. Atrium Glass does not bundle the MiSans font files, so the UI font falls back to Segoe UI Variable and the system Chinese font as described below.
+
 Version 3.1 · December 2026 · [简体中文](DESIGN.md)
 
 Atrium is an interface layer over the Windows desktop: menu bar, taskbar, popups, Stage Manager, Launchpad, Spotlight, Sidebar, widgets, and Settings to configure them. This specification defines their shared design language. Every surface uses the same grid, type scale, colour system, material, shape, icon set and motion system. New surfaces draw values from here first; when no value fits, update this specification instead of inventing a one-off number.

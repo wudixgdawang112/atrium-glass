@@ -335,7 +335,7 @@ internal static partial class WidgetFaces
                         Art(Edge, Edge, 48);
                         Bars(w - Edge, Edge + 24);
                         Text(c, Loc.T("Sunset Drive"), Edge, Edge + 56, w - Edge, Edge + 75, Design.TypeBody, p.Text, 2, 0, p);
-                        Text(c, "Atrium Radio", Edge, Edge + 75, w - Edge, Edge + 94, Design.TypeBody, p.Sub, 0, 0, p);
+                        Text(c, "Atrium Glass Radio", Edge, Edge + 75, w - Edge, Edge + 94, Design.TypeBody, p.Sub, 0, 0, p);
                         Skips(h - Edge - 14, 44);
                         Pause(w / 2, h - Edge - 14);
                         break;
@@ -343,7 +343,7 @@ internal static partial class WidgetFaces
                     Art(Edge, Edge, art);
                     double textX = Edge + art + 12, mid = Edge + art / 2, barsRight = w - Edge - 6, right = barsRight - 30;
                     Text(c, Loc.T("Sunset Drive"), textX, mid - 19, right, mid, Design.TypeBody, p.Text, 2, 0, p);
-                    Text(c, "Atrium Radio", textX, mid + 1, right, mid + 20, Design.TypeBody, p.Sub, 0, 0, p);
+                    Text(c, "Atrium Glass Radio", textX, mid + 1, right, mid + 20, Design.TypeBody, p.Sub, 0, 0, p);
                     Bars(barsRight, mid);
                     double cy = h - Edge - PlayR, ty = Edge + art + (cy - PlayR - Edge - art) * 16 / 30, l = Edge + 46, r = w - Edge - 46;
                     Text(c, "1:24", Edge, ty - 8, l - 6, ty + 8, Design.TypeCaption, p.Sub, 0, 0, p);

@@ -90,7 +90,9 @@ void ControlCenter::OpenUri(const wchar_t* uri)
     ShellLaunchAsync(std::move(req));
 }
 
-ControlCenter::ControlCenter(HINSTANCE instance) : surface_(instance, L"Atrium Control Center", true), stopEvent_(CreateEventW(nullptr, TRUE, FALSE, nullptr))
+ControlCenter::ControlCenter(HINSTANCE instance)
+    : surface_(instance, L"Atrium Glass Control Center", true),
+      stopEvent_(CreateEventW(nullptr, TRUE, FALSE, nullptr))
 {
     surface_.paint = [this](Canvas& c) { Paint(c); };
     surface_.message = [this](UINT m, WPARAM w, LPARAM l, LRESULT& r) { return Message(m, w, l, r); };

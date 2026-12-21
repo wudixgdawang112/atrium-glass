@@ -77,7 +77,7 @@ inline Notice BuildNotificationAccessNotice()
 {
     Notice notice;
     notice.source = L"atrium";
-    notice.app = L"Atrium";
+    notice.app = L"Atrium Glass";
     notice.unread = false;
     notice.countUnread = false;
     notice.title = Tr(L"Windows notifications");

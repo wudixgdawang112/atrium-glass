@@ -61,8 +61,8 @@ struct StageManager::StripDropTarget : winrt::implements<StripDropTarget, IDropT
 
 StageManager::StageManager(HINSTANCE instance, TaskModel& tasks, std::wstring displayId)
     : tasks_(tasks),
-      surface_(instance, L"Atrium Stage Manager", false),
-      flight_(instance, L"Atrium Stage Flight", false, 0, false, true),
+      surface_(instance, L"Atrium Glass Stage Manager", false),
+      flight_(instance, L"Atrium Glass Stage Flight", false, 0, false, true),
       snapshots_(surface_.Hwnd(), WM_STAGE_PICTURE),
       displayId_(std::move(displayId)),
       actionWorker_([this] { ActionWorker(); }),

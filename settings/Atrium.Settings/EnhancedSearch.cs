@@ -47,7 +47,7 @@ internal static class EnhancedSearch
         finally { CloseServiceHandle(manager); }
     }
 
-    // AtriumIndexer.exe sits next to Atrium.exe, one folder up from the settings app.
+    // AtriumIndexer.exe sits next to AtriumGlass.exe, one folder up from the settings app.
     public static string IndexerPath => Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "AtriumIndexer.exe"));
 
     // The installed service runs its own copy (--install puts it in Program Files).
@@ -63,7 +63,7 @@ internal static class EnhancedSearch
     // Null when it went through; else why not (declined at the prompt, the indexer missing, or its exit code).
     public static async Task<string?> SetAsync(bool install)
     {
-        if (!File.Exists(IndexerPath)) return Loc.T("The indexer is missing from this copy of Atrium.");
+        if (!File.Exists(IndexerPath)) return Loc.T("The indexer is missing from this copy of Atrium Glass.");
         try
         {
             using var process = Process.Start(new ProcessStartInfo(IndexerPath, install ? "--install" : "--uninstall")

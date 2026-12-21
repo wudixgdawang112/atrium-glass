@@ -33,7 +33,7 @@ public partial class App : Application
     internal const uint OpenPageMessage = 0x8000 + 31;
     internal const uint CloseForUninstallMessage = 0x8000 + 32;
 
-    public static string WindowTitle => Loc.T("Atrium Settings");
+    public static string WindowTitle => Loc.T("Atrium Glass Settings");
     internal static MainWindow? CurrentWindow { get; private set; }
     private static BarSettings? _pendingCurrent, _pendingSaved;
     private static Mutex? _instance;
@@ -179,8 +179,8 @@ public partial class App : Application
         if (!string.Equals(CoreClient.TryGetProcessPath((int)pid), Environment.ProcessPath, StringComparison.OrdinalIgnoreCase))
         {
             _ = MessageBox(IntPtr.Zero,
-                Loc.T("Atrium Settings is running from another location. Close that window, then open the settings in this folder."),
-                "Atrium", 0x40);
+                Loc.T("Atrium Glass Settings is running from another location. Close that window, then open the settings in this folder."),
+                "Atrium Glass", 0x40);
             return;
         }
         ShowWindowAsync(other, IsIconic(other) ? 9 /* SW_RESTORE */ : 5 /* SW_SHOW */);

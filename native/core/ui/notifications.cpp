@@ -63,9 +63,9 @@ bool WithdrawNotice(Notice& existing, const Notice& withdrawal)
 
 Notifications::Notifications(HINSTANCE instance)
 {
-    popup_.surface = std::make_unique<Surface>(instance, L"Atrium Notification", false);
-    center_.surface = std::make_unique<Surface>(instance, L"Atrium Notifications", true);
-    quick_.surface = std::make_unique<Surface>(instance, L"Atrium Clear Notifications", false, 8.f);
+    popup_.surface = std::make_unique<Surface>(instance, L"Atrium Glass Notification", false);
+    center_.surface = std::make_unique<Surface>(instance, L"Atrium Glass Notifications", true);
+    quick_.surface = std::make_unique<Surface>(instance, L"Atrium Glass Clear Notifications", false, 8.f);
     quick_.surface->SetRadius(16);
     quick_.surface->paint = [this](Canvas& c) { PaintQuickClear(c); };
     quick_.surface->message = [this](UINT m, WPARAM, LPARAM l, LRESULT& result) {

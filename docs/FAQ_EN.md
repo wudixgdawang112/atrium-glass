@@ -1,5 +1,7 @@
 # FAQ & Self-Check Guide
 
+> Note: this document keeps the upstream Atrium Desktop terminology; "Atrium" refers to **Atrium Glass**.
+
 [简体中文](FAQ.md)
 
 Please review this page before opening an issue. Most questions about auto-hide modes, system tray behavior, adaptive ink colors, remote access, and third-party shell tools are answered here.
@@ -92,7 +94,7 @@ These two frequently reported behaviors are **two sides of the same mechanism** 
 - **Most common cause (Remote control compatibility is active)**: Whenever remote control compatibility is active, Atrium stops live desktop capture so remote tools can see Atrium without recursive glass artifacts, and **switches the glass backdrop to static wallpaper**.
   - Even if you did not select **Always enabled**, keeping the default **Auto** mode while **RustDesk** or **UU Remote** is running in the background automatically triggers this mode.
   - **To restore live refraction**: exit RustDesk / UU Remote when not in use, or set **Settings › System › Remote control compatibility** to **Disabled**.
-- **Hybrid GPU laptop / capture fallback**: On some iGPU + dGPU laptops, if desktop capture fails or returns black frames due to GPU adapter mismatch, Atrium falls back to wallpaper so the glass does not turn black. In Windows **Settings › System › Display › Graphics**, set `Atrium.exe` to **Power saving** (matching the display-driving GPU) and restart Atrium; if it persists, attach `core.log`.
+- **Hybrid GPU laptop / capture fallback**: On some iGPU + dGPU laptops, if desktop capture fails or returns black frames due to GPU adapter mismatch, Atrium falls back to wallpaper so the glass does not turn black. In Windows **Settings › System › Display › Graphics**, set `AtriumGlass.exe` to **Power saving** (matching the display-driving GPU) and restart Atrium; if it persists, attach `core.log`.
 
 ---
 

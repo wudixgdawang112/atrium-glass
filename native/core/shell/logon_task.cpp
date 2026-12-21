@@ -85,7 +85,7 @@ bool ConfigureLogonTask(ITaskDefinition* def, const std::wstring& sid, const std
     winrt::com_ptr<ITaskSettings> settings;
     winrt::com_ptr<IActionCollection> actions;
     winrt::com_ptr<IAction> action;
-    if (FAILED(def->get_RegistrationInfo(reg.put())) || FAILED(reg->put_Description(Bstr(L"Starts Atrium when you sign in.").b)) ||
+    if (FAILED(def->get_RegistrationInfo(reg.put())) || FAILED(reg->put_Description(Bstr(L"Starts Atrium Glass when you sign in.").b)) ||
         FAILED(def->get_Principal(principal.put())) || FAILED(principal->put_UserId(Bstr(sid).b)) ||
         FAILED(principal->put_LogonType(TASK_LOGON_INTERACTIVE_TOKEN)) || FAILED(principal->put_RunLevel(TASK_RUNLEVEL_LUA)) ||
         FAILED(def->get_Triggers(triggers.put())) || FAILED(triggers->Create(TASK_TRIGGER_LOGON, trigger.put())))

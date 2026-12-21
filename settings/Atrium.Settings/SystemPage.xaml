@@ -60,42 +60,42 @@
                     </Border>
                 </StackPanel>
                 <TextBlock x:Name="StartupNote" Style="{StaticResource FootnoteStyle}" Margin="16,8,16,0"
-                           Text="Start Atrium when you sign in to Windows. Registry Run is the default; Windows Scheduled Task creates a standard-user logon task without UAC prompts, though some security tools may prompt when creating it." />
+                           Text="Start Atrium Glass when you sign in to Windows. Registry Run is the default; Windows Scheduled Task creates a standard-user logon task without UAC prompts, though some security tools may prompt when creating it." />
                 <local:ResponsiveGrid Margin="0,12,0,0" MinCellWidth="280" Gap="12" StretchLastRow="True">
                     <local:ToggleTile x:Name="HideTaskbarSwitch" Title="Hide the system taskbar" SwitchName="Hide the system taskbar"
                                       Toggled="OnHideTaskbarToggled"
-                                      Note="Keep only the Atrium bar. Windows' taskbar returns when this is turned off or Atrium quits; system shortcuts such as the Windows key keep working." />
+                                      Note="Keep only the Atrium Glass bar. Windows' taskbar returns when this is turned off or Atrium Glass quits; system shortcuts such as the Windows key keep working." />
                     <local:ToggleTile x:Name="KeepTaskbarWindowSwitch" Title="Keep the taskbar window" SwitchName="Keep the taskbar window"
                                       Toggled="OnKeepTaskbarWindowToggled"
-                                      Note="Hide Windows' taskbar by making it transparent and click-through instead of hiding its window. Turn this on if floating tools such as an input method's status bar or a speed-up ball disappear while Atrium runs." />
+                                      Note="Hide Windows' taskbar by making it transparent and click-through instead of hiding its window. Turn this on if floating tools such as an input method's status bar or a speed-up ball disappear while Atrium Glass runs." />
                     <local:ToggleTile x:Name="PeekSwitch" Title="Peek at windows" SwitchName="Peek at windows"
                                       Toggled="OnPeekToggled"
                                       Note="Rest the pointer on a window's picture in the bar's preview to see that window where it is, with the other windows faded." />
                     <local:ToggleTile x:Name="HideBannersSwitch" Title="Hide system banners" SwitchName="Hide system banners"
                                       Toggled="OnHideBannersToggled"
-                                      Note="Turns on Windows' Do Not Disturb; notifications still appear as Atrium cards. Restored when turned off or Atrium quits." />
+                                      Note="Turns on Windows' Do Not Disturb; notifications still appear as Atrium Glass cards. Restored when turned off or Atrium Glass quits." />
                     <local:ToggleTile x:Name="WinKeySwitch" Title="Win key opens Start menu" SwitchName="Win key opens Start menu"
                                       Toggled="OnWinKeyToggled" />
                     <local:ToggleTile x:Name="WinNumbersSwitch" Title="Win + number opens apps" SwitchName="Win + number opens apps"
                                       Toggled="OnWinNumbersToggled" />
                     <local:ToggleTile x:Name="WinKeySearchSwitch" Title="Win + S opens search" SwitchName="Win + S opens search"
                                       Toggled="OnWinKeySearchToggled"
-                                      Note="Opens Atrium's Spotlight search instead of Windows Search." />
+                                      Note="Opens Atrium Glass's Spotlight search instead of Windows Search." />
                     <local:ToggleTile x:Name="WinKeyControlCenterSwitch" Title="Win + A opens the control centre" SwitchName="Win + A opens the control centre"
                                       Toggled="OnWinKeyControlCenterToggled"
-                                      Note="Opens Atrium's control centre instead of Windows Quick Settings." />
+                                      Note="Opens Atrium Glass's control centre instead of Windows Quick Settings." />
                     <local:ToggleTile x:Name="WinKeyQuickLinksSwitch" Title="Win + X opens quick links" SwitchName="Win + X opens quick links"
                                       Toggled="OnWinKeyQuickLinksToggled"
-                                      Note="Opens Atrium's quick links menu instead of Windows' system menu." />
+                                      Note="Opens Atrium Glass's quick links menu instead of Windows' system menu." />
                     <local:ToggleTile x:Name="WinKeyTaskViewSwitch" Title="Win + Tab opens Stage Manager" SwitchName="Win + Tab opens Stage Manager"
                                       Toggled="OnWinKeyTaskViewToggled"
-                                      Note="Opens Atrium's Stage Manager instead of Windows Task View." />
-                    <local:ToggleTile x:Name="PauseDuringGamesSwitch" Title="Pause Atrium during games" SwitchName="Pause Atrium during games"
+                                      Note="Opens Atrium Glass's Stage Manager instead of Windows Task View." />
+                    <local:ToggleTile x:Name="PauseDuringGamesSwitch" Title="Pause Atrium Glass during games" SwitchName="Pause Atrium Glass during games"
                                       Toggled="OnPauseDuringGamesToggled"
-                                      Note="Suspend Atrium's taskbar, menus, widgets, Stage Manager, and Win-key shortcuts and restore Windows' taskbar while a game runs; Atrium resumes automatically when the game exits." />
+                                      Note="Suspend Atrium Glass's taskbar, menus, widgets, Stage Manager, and Win-key shortcuts and restore Windows' taskbar while a game runs; Atrium Glass resumes automatically when the game exits." />
                     <local:ToggleTile x:Name="RememberGamesSwitch" Title="Remember detected games" SwitchName="Remember detected games"
                                       Toggled="OnRememberGamesToggled"
-                                      Note="When on, games Atrium detects are added to Stage Manager's excluded apps automatically, so Stage Manager leaves them alone from then on. Off by default: nothing is added, so a misdetected app never stays excluded." />
+                                      Note="When on, games Atrium Glass detects are added to Stage Manager's excluded apps automatically, so Stage Manager leaves them alone from then on. Off by default: nothing is added, so a misdetected app never stays excluded." />
                 </local:ResponsiveGrid>
             </StackPanel>
         </StackPanel>
@@ -110,7 +110,7 @@
                         <ComboBoxItem Content="Acrylic" Tag="acrylic" />
                         <ComboBoxItem Content="Mica" Tag="mica" />
                     </ComboBox>
-                    <TextBlock Text="Applies to every other window's title bar, not just Atrium. Choose Off to keep Windows' plain title bars."
+                    <TextBlock Text="Applies to every other window's title bar, not just Atrium Glass. Choose Off to keep Windows' plain title bars."
                                Style="{StaticResource RowNoteStyle}" />
                 </StackPanel>
             </Border>

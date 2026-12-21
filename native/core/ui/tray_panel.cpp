@@ -62,13 +62,13 @@ std::optional<size_t> TrayPanel::IconIndex(std::wstring_view id)
     return value;
 }
 
-TrayPanel::TrayPanel(HINSTANCE instance, TrayModel& model) : surface_(instance, L"Atrium Tray", true), model_(model)
+TrayPanel::TrayPanel(HINSTANCE instance, TrayModel& model) : surface_(instance, L"Atrium Glass Tray", true), model_(model)
 {
     DWriteCreateFactory(DWRITE_FACTORY_TYPE_SHARED, __uuidof(IDWriteFactory), reinterpret_cast<IUnknown**>(dwrite_.put()));
     surface_.paint = [this](Canvas& c) { Paint(c); };
     surface_.message = [this](UINT m, WPARAM w, LPARAM l, LRESULT& r) { return Message(m, w, l, r); };
     surface_.onDismiss = [this] { Close(); };
-    tip_ = std::make_unique<Surface>(instance, L"Atrium Tray Tooltip", false, 6.f, false, true);
+    tip_ = std::make_unique<Surface>(instance, L"Atrium Glass Tray Tooltip", false, 6.f, false, true);
     tip_->SetGlassless(true);
     tip_->SetRadius(design::kControlTooltipHeight / 2);
     tip_->paint = [this](Canvas& c) { kit::Tooltip(c, Theme::For(tipLight_), D2D1::RectF(0, 0, tipSize_.width, tipSize_.height), tipText_); };

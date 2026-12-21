@@ -46,7 +46,7 @@ function Wait-DesktopState([string]$Expectation, [scriptblock]$Ready) {
     while (!(& $Ready)) {
         if ($timer.Elapsed.TotalSeconds -ge 10) {
             $active = [AtriumVerify.Desktop]::GetForegroundWindow()
-            $pad = [AtriumVerify.Desktop]::FindWindow('AtriumSurface', 'Atrium Launchpad')
+            $pad = [AtriumVerify.Desktop]::FindWindow('AtriumSurface', 'Atrium Glass Launchpad')
             throw "Desktop cycle $i timed out waiting for $Expectation (foreground=$active, launchpad=$pad, settings=$SettingsWindow)"
         }
         Start-Sleep -Milliseconds 30
@@ -62,10 +62,10 @@ function Open-TestPanel([string]$Name, [byte[]]$Keys) {
     Wait-DesktopState 'foreground settings' { [AtriumVerify.Desktop]::GetForegroundWindow() -eq $SettingsWindow }
     Send-DesktopShortcut $Keys
     Wait-DesktopState "visible $Name" {
-        $window = [AtriumVerify.Desktop]::FindWindow('AtriumSurface', "Atrium $Name")
+        $window = [AtriumVerify.Desktop]::FindWindow('AtriumSurface', "Atrium Glass $Name")
         [AtriumVerify.Desktop]::IsWindowVisible($window)
     }
-    $window = [AtriumVerify.Desktop]::FindWindow('AtriumSurface', "Atrium $Name")
+    $window = [AtriumVerify.Desktop]::FindWindow('AtriumSurface', "Atrium Glass $Name")
     [uint32]$owner = 0
     [void][AtriumVerify.Desktop]::GetWindowThreadProcessId($window, [ref]$owner)
     if ($owner -ne $CoreId) { throw "$Name belongs to a different process." }

@@ -10,14 +10,14 @@ BEGIN
     BEGIN
         BLOCK "080404b0"
         BEGIN
-            VALUE "CompanyName", "Atrium contributors"
-            VALUE "FileDescription", "Atrium Indexer Service"
+            VALUE "CompanyName", "Atrium Glass contributors"
+            VALUE "FileDescription", "Atrium Glass Indexer Service"
             VALUE "FileVersion", "@PROJECT_VERSION@.@ATRIUM_INDEXER_BUILD@"
             VALUE "IndexerBuild", "@ATRIUM_INDEXER_BUILD@"
             VALUE "InternalName", "AtriumIndexer"
             VALUE "LegalCopyright", "MIT License"
             VALUE "OriginalFilename", "AtriumIndexer.exe"
-            VALUE "ProductName", "Atrium"
+            VALUE "ProductName", "Atrium Glass"
             VALUE "ProductVersion", "@PROJECT_VERSION@"
         END
     END

@@ -26,7 +26,7 @@ namespace atrium {
 namespace {
 namespace json = winrt::Windows::Data::Json;
 constexpr int64_t kIntervalSeconds = 6 * 60 * 60;
-constexpr wchar_t kLatest[] = L"https://api.github.com/repos/wynter-yaxley/atrium-desktop/releases/latest";
+constexpr wchar_t kLatest[] = L"https://api.github.com/repos/wudixgdawang112/atrium-glass/releases/latest";
 using Version = std::array<unsigned, 4>;
 
 std::optional<Version> ParseVersion(std::wstring_view tag)
@@ -133,7 +133,7 @@ void DownloadRelease(const json::JsonObject& release, const Version& current, co
         return;
     std::wstring number = tag.substr(tag[0] == L'v' || tag[0] == L'V' ? 1 : 0);
     number = number.substr(0, number.find(L'+'));
-    std::wstring assetName = L"Atrium-" + number + L"-win-x64.zip";
+    std::wstring assetName = L"AtriumGlass-" + number + L"-win-x64.zip";
     for (const auto& value : release.GetNamedArray(L"assets")) {
         auto asset = value.GetObject();
         if (asset.GetNamedString(L"name") != assetName)
@@ -164,7 +164,7 @@ bool CheckLatestRelease(HANDLE stop, const Version& current, bool autoCheck, con
 {
     try {
         winrt::Windows::Web::Http::HttpClient http;
-        http.DefaultRequestHeaders().UserAgent().TryParseAdd(L"Atrium-Desktop/1.0");
+        http.DefaultRequestHeaders().UserAgent().TryParseAdd(L"AtriumGlass/1.0");
         http.DefaultRequestHeaders().Accept().TryParseAdd(L"application/vnd.github+json");
         auto request = http.GetStringAsync(winrt::Windows::Foundation::Uri(kLatest));
         const auto start = GetTickCount64();
@@ -335,7 +335,7 @@ void UpdateChecker::NotifyPrepared(const std::function<bool(std::optional<Notice
         Notice notice;
         notice.source = L"atrium-update";
         notice.externalId = 1; // one current update card, independent of ordinary notices
-        notice.app = L"Atrium";
+        notice.app = L"Atrium Glass";
         notice.title = Tr(L"Update ready");
         notice.body = TrFormat(L"%s has been downloaded. Restart from About to install it.", tag.c_str());
         notice.action = L"settings:updates";

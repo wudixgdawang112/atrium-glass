@@ -1,5 +1,7 @@
 # Atrium Controls
 
+> Note: this document keeps the upstream Atrium Desktop terminology; "Atrium" refers to **Atrium Glass**.
+
 Version 1.1 · December 2026 · [简体中文](CONTROLS.md)
 
 Every control in Atrium has one definition. This document specifies their structure, dimensions and states; the native shell and Settings each have an implementation, and both follow this document. Values come from the [Design Guidelines](DESIGN_EN.md) (grid, type scale, ink, shape, icons, states); icons come from the [Icon Library](ICONS_EN.md).

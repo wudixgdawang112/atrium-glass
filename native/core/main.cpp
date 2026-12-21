@@ -83,7 +83,7 @@ void CreateHostWindow(HINSTANCE instance)
     if (!wc.hIconSm)
         wc.hIconSm = wc.hIcon;
     RegisterClassExW(&wc);
-    g_app.host = CreateWindowExW(WS_EX_TOOLWINDOW, kHostClass, L"Atrium", WS_POPUP, 0, 0, 0, 0, nullptr, nullptr, instance, nullptr);
+    g_app.host = CreateWindowExW(WS_EX_TOOLWINDOW, kHostClass, L"Atrium Glass", WS_POPUP, 0, 0, 0, 0, nullptr, nullptr, instance, nullptr);
     if (g_app.host && !WTSRegisterSessionNotification(g_app.host, NOTIFY_FOR_THIS_SESSION))
         Log(L"core: session notifications unavailable (%lu)", GetLastError());
     g_app.taskbarCreated = RegisterWindowMessageW(L"TaskbarCreated");
@@ -124,7 +124,7 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int)
     g_app.instance = instance;
     Log(L"core: starting");
     if (LowIntegrity())
-        Log(L"core: running at low integrity (Atrium.exe has a Low label?): settings cannot be saved, the Windows key is left alone");
+        Log(L"core: running at low integrity (AtriumGlass.exe has a Low label?): settings cannot be saved, the Windows key is left alone");
     RegisterApplication(ExeDir());
     InstallCrashHandlers(&SystemChrome::EmergencyRestore);
     g_app.chrome = std::make_unique<SystemChrome>();

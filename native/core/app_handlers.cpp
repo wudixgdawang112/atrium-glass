@@ -562,7 +562,7 @@ void HandleTrayIconsMessage(HWND h, WPARAM w)
             lastTrayNotice = now;
             Notice notice;
             notice.source = L"atrium";
-            notice.app = L"Atrium";
+            notice.app = L"Atrium Glass";
             notice.countUnread = false;
             notice.title = Tr(w == 2 ? L"Use the Windows notification area" : L"Windows notification area is unavailable");
             notice.body = Tr(w == 2 ? L"Select the icon in the Windows hidden icons panel." :
@@ -656,7 +656,7 @@ void HandleUsbMessage()
     }
     Notice notice;
     notice.source = L"usb";
-    notice.app = L"Atrium";
+    notice.app = L"Atrium Glass";
     const std::wstring list = JoinNames(names);
     if (ejected) {
         notice.title = Tr(L"Safe to remove hardware");

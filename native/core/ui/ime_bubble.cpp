@@ -13,7 +13,7 @@
 
 namespace atrium {
 
-ImeBubble::ImeBubble(HINSTANCE instance) : bubble_(instance, L"Atrium IME Bubble", false, 0, false, true)
+ImeBubble::ImeBubble(HINSTANCE instance) : bubble_(instance, L"Atrium Glass IME Bubble", false, 0, false, true)
 {
     bubble_.paint = [this](Canvas& c) { Paint(c); };
     bubble_.message = [this](UINT m, WPARAM w, LPARAM, LRESULT&) {

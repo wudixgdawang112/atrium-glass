@@ -12,7 +12,7 @@ function Write-TestManifest([string]$Dir, [string]$Version = '2.8.0') { Write-Sh
 function Populate-Install([string]$Dir, [hashtable]$Mode, [switch]$IncludeLegacyFiles) {
     $sDir = Join-Path $Dir 'Settings'; $lDir = Join-Path $Dir 'locales'
     New-Item -ItemType Directory -Path $sDir, $lDir -Force | Out-Null
-    Copy-Item -LiteralPath $stubExe -Destination (Join-Path $Dir 'Atrium.exe') -Force
+    Copy-Item -LiteralPath $stubExe -Destination (Join-Path $Dir 'AtriumGlass.exe') -Force
     Copy-Item -LiteralPath $stubExe -Destination (Join-Path $sDir 'Atrium.Settings.exe') -Force
     Copy-Item -LiteralPath $sourceUninstall -Destination (Join-Path $Dir 'Uninstall.ps1') -Force
     [void](Write-Utf8Bytes (Join-Path $Dir 'LICENSE') 'MIT')
@@ -267,13 +267,13 @@ static class UninstallStub
         $kept = @{}
         foreach ($rel in $userSamples.Keys) { $kept[$rel] = Write-Utf8Bytes (Join-Path $inst $rel) $userSamples[$rel] }
         $bCust = Write-Utf8Bytes (Join-Path $inst 'custom-dir\notes.txt') 'u-notes'
-        [void]$tracked.Add((Start-Process -FilePath (Join-Path $inst 'Atrium.exe') -WindowStyle Hidden -PassThru))
+        [void]$tracked.Add((Start-Process -FilePath (Join-Path $inst 'AtriumGlass.exe') -WindowStyle Hidden -PassThru))
         [void]$tracked.Add((Start-Process -FilePath (Join-Path $inst 'Settings\Atrium.Settings.exe') -WindowStyle Hidden -PassThru))
         Wait-Log $log 'c1:core:ready'; Wait-Log $log 'c1:settings:ready'
         $res = Invoke-Uninstaller $inst
         if ($res.ExitCode -ne 0) { throw "Case 1 failed (exit $($res.ExitCode)): $($res.Error)" }
         Wait-Log $log 'c1:close-for-uninstall'; Wait-Log $log 'c1:core:wm_close'
-        foreach ($gone in @('Atrium.exe', 'LICENSE', 'Uninstall.ps1', 'package-manifest.json', 'development.txt',
+        foreach ($gone in @('AtriumGlass.exe', 'LICENSE', 'Uninstall.ps1', 'package-manifest.json', 'development.txt',
             'Settings\Atrium.Settings.exe', 'Settings\Atrium.Settings.dll', 'locales\manifest.json')) {
             if (Test-Path -LiteralPath (Join-Path $inst $gone)) { throw "Case 1: official file remained: $gone" }
         }
@@ -297,7 +297,7 @@ static class UninstallStub
         $bCust = Write-Utf8Bytes (Join-Path $inst 'custom-dir\notes.txt') 'legacy-u-notes'
         $res = Invoke-Uninstaller $inst $legacyCatalog
         if ($res.ExitCode -ne 0) { throw "Case 2a failed (exit $($res.ExitCode)): $($res.Error)" }
-        foreach ($gone in @('Atrium.exe', 'Atrium.Core.exe', 'LICENSE', 'Uninstall.ps1',
+        foreach ($gone in @('AtriumGlass.exe', 'Atrium.Core.exe', 'LICENSE', 'Uninstall.ps1',
             'Settings\Atrium.Settings.exe', 'Settings\Atrium.Settings.dll', 'locales\manifest.json')) {
             if (Test-Path -LiteralPath (Join-Path $inst $gone)) { throw "Case 2a: legacy file remained: $gone" }
         }
@@ -311,18 +311,18 @@ static class UninstallStub
         }
         $resUnknown = Invoke-Uninstaller $instUnknown
         if ($resUnknown.ExitCode -eq 0) { throw 'Case 2b: expected unverified manifest-less uninstall to refuse deletion' }
-        foreach ($rel in @('Atrium.exe', 'Settings\Atrium.Settings.exe')) {
+        foreach ($rel in @('AtriumGlass.exe', 'Settings\Atrium.Settings.exe')) {
             if (!(Test-Path -LiteralPath (Join-Path $instUnknown $rel) -PathType Leaf)) { throw "Case 2b: removed $rel" }
         }
         foreach ($rel in $keptUnknown.Keys) { Assert-SameBytes (Join-Path $instUnknown $rel) $keptUnknown[$rel] 'Case 2b' }
         Populate-Install $instMismatch @{ tag = 'c2m'; host_class = $testHostClass; events_log = $log }
         $bMismatchUser = Write-Utf8Bytes (Join-Path $instMismatch 'Settings\Assets\my-photo.png') $userSamples['Settings\Assets\my-photo.png']
         $mismatchJson = ([ordered]@{ schema = 1; version = '2.8.0'
-            files = @([ordered]@{ path = 'Atrium.exe'; sha256 = ('0' * 64) }) } | ConvertTo-Json -Depth 4) -replace "`r`n", "`n"
+            files = @([ordered]@{ path = 'AtriumGlass.exe'; sha256 = ('0' * 64) }) } | ConvertTo-Json -Depth 4) -replace "`r`n", "`n"
         $bMismatchManifest = Write-Utf8Bytes (Join-Path $instMismatch 'package-manifest.json') ($mismatchJson + "`n")
         $resMismatch = Invoke-Uninstaller $instMismatch
         if ($resMismatch.ExitCode -eq 0) { throw 'Case 2c: expected zero-verified manifest uninstall to refuse deletion' }
-        foreach ($rel in @('Atrium.exe', 'Settings\Atrium.Settings.exe')) {
+        foreach ($rel in @('AtriumGlass.exe', 'Settings\Atrium.Settings.exe')) {
             if (!(Test-Path -LiteralPath (Join-Path $instMismatch $rel) -PathType Leaf)) { throw "Case 2c: removed $rel" }
         }
         Assert-SameBytes (Join-Path $instMismatch 'package-manifest.json') $bMismatchManifest 'Case 2c'
@@ -343,15 +343,15 @@ static class UninstallStub
         Populate-Install $instA @{ tag = 'A'; host_class = $testHostClass; events_log = $log }
         Populate-Install $instB @{ tag = 'B'; host_class = $testHostClass; events_log = $log }
         Write-TestManifest $instA '2.8.0'; Write-TestManifest $instB '2.8.0'
-        $coreA = Start-Process -FilePath (Join-Path $instA 'Atrium.exe') -WindowStyle Hidden -PassThru
+        $coreA = Start-Process -FilePath (Join-Path $instA 'AtriumGlass.exe') -WindowStyle Hidden -PassThru
         $setA = Start-Process -FilePath (Join-Path $instA 'Settings\Atrium.Settings.exe') -WindowStyle Hidden -PassThru
         [void]$tracked.Add($coreA); [void]$tracked.Add($setA)
         Wait-Log $log 'A:core:ready'; Wait-Log $log 'A:settings:ready'
         $res = Invoke-Uninstaller $instB
         if ($res.ExitCode -ne 0) { throw "Case 3 failed (exit $($res.ExitCode)): $($res.Error)" }
         if ($coreA.HasExited -or $setA.HasExited) { throw 'Case 3: uninstalling idle B stopped running A' }
-        if ((Test-Path -LiteralPath (Join-Path $instB 'Atrium.exe')) -or
-            !(Test-Path -LiteralPath (Join-Path $instA 'Atrium.exe'))) { throw 'Case 3: wrong directory affected' }
+        if ((Test-Path -LiteralPath (Join-Path $instB 'AtriumGlass.exe')) -or
+            !(Test-Path -LiteralPath (Join-Path $instA 'AtriumGlass.exe'))) { throw 'Case 3: wrong directory affected' }
     } finally { Stop-CaseProcesses $cDir $tracked }
     Write-Host 'Uninstall Case 3 passed (uninstalling idle B did not affect running A).'
 
@@ -373,12 +373,12 @@ static class UninstallStub
 function Get-Service { param(`$Name, `$ErrorAction) if (`$Name -eq 'AtriumIndexer') { [pscustomobject]@{ Name = 'AtriumIndexer' } } }
 function Get-ItemProperty {
     param(`$LiteralPath, `$Name, `$ErrorAction)
-    if (`$LiteralPath -eq 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Atrium') { return [pscustomobject]@{ InstallLocation = '$escReg' } }
+    if (`$LiteralPath -eq 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\AtriumGlass') { return [pscustomobject]@{ InstallLocation = '$escReg' } }
     Microsoft.PowerShell.Management\Get-ItemProperty @PSBoundParameters
 }
 function Remove-Item {
     param(`$LiteralPath, [switch]`$Recurse, [switch]`$Force)
-    if (`$LiteralPath -eq 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Atrium') { return }
+    if (`$LiteralPath -eq 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\AtriumGlass') { return }
     Microsoft.PowerShell.Management\Remove-Item @PSBoundParameters
 }
 function Start-Process {
@@ -419,7 +419,7 @@ function Start-Process {
         Wait-Log $log 'B:settings:ready'
         $res = Invoke-Uninstaller $instB
         if ($res.ExitCode -eq 0) { throw 'Case 4: expected uninstall to fail when Settings is unresponsive' }
-        if (!(Test-Path -LiteralPath (Join-Path $instB 'Atrium.exe')) -or
+        if (!(Test-Path -LiteralPath (Join-Path $instB 'AtriumGlass.exe')) -or
             !(Test-Path -LiteralPath (Join-Path $instB 'Settings\Atrium.Settings.exe'))) {
             throw 'Case 4: B files were deleted despite failure'
         }
@@ -438,14 +438,14 @@ function Start-Process {
         Write-TestManifest $inst '2.8.0'
         $bKeep = Write-Utf8Bytes (Join-Path $inst 'user-keep.txt') 'keep-user'
         New-Item -ItemType Directory -Path (Join-Path $pkg 'Settings') -Force | Out-Null
-        Copy-Item -LiteralPath $stubExe -Destination (Join-Path $pkg 'Atrium.exe') -Force
+        Copy-Item -LiteralPath $stubExe -Destination (Join-Path $pkg 'AtriumGlass.exe') -Force
         Copy-Item -LiteralPath $stubExe -Destination (Join-Path $pkg 'Settings\Atrium.Settings.exe') -Force
         Write-TestManifest $pkg '2.9.0'
         $updateCopy = Join-Path $cache 'Update.ps1'
         Copy-Item -LiteralPath (Join-Path $project 'tools\Update.ps1') -Destination $updateCopy -Force
         $statePath = Join-Path $cache 'ready.json'; '{}' | Set-Content -LiteralPath $statePath -Encoding UTF8
         $resultPath = Join-Path $cache 'result.json'
-        $coreProc = Start-Process -FilePath (Join-Path $inst 'Atrium.exe') -WindowStyle Hidden -PassThru
+        $coreProc = Start-Process -FilePath (Join-Path $inst 'AtriumGlass.exe') -WindowStyle Hidden -PassThru
         $setProc = Start-Process -FilePath (Join-Path $inst 'Settings\Atrium.Settings.exe') -WindowStyle Hidden -PassThru
         [void]$tracked.Add($coreProc); [void]$tracked.Add($setProc)
         Wait-Log $log 'c5:core:ready'; Wait-Log $log 'c5:settings:ready'
@@ -490,7 +490,7 @@ function Start-Process {
         Wait-Log $log 'c5:core:wm_close'
         $finalStarts = ([regex]::Matches((Get-Content -LiteralPath $log -Raw), 'c5:settings:start')).Count
         if ($finalStarts -ne 1) { throw "Case 5: Settings started after updater rejection ($finalStarts)" }
-        foreach ($gone in @('Atrium.exe', 'Settings\Atrium.Settings.exe', 'Uninstall.ps1', 'package-manifest.json')) {
+        foreach ($gone in @('AtriumGlass.exe', 'Settings\Atrium.Settings.exe', 'Uninstall.ps1', 'package-manifest.json')) {
             if (Test-Path -LiteralPath (Join-Path $inst $gone)) { throw "Case 5: official file remained: $gone" }
         }
         Assert-SameBytes (Join-Path $inst 'user-keep.txt') $bKeep 'Case 5'
@@ -521,7 +521,7 @@ function Start-Process {
 
         $first = Invoke-Uninstaller $inst
         if ($first.ExitCode -eq 0) { throw 'Case 6: expected first uninstall attempt to fail while DLL was locked' }
-        if (Test-Path -LiteralPath (Join-Path $inst 'Atrium.exe')) { throw 'Case 6: expected Atrium.exe to be deleted before locked DLL' }
+        if (Test-Path -LiteralPath (Join-Path $inst 'AtriumGlass.exe')) { throw 'Case 6: expected AtriumGlass.exe to be deleted before locked DLL' }
         foreach ($retained in @('Uninstall.ps1', 'package-manifest.json', 'Settings\Atrium.Settings.dll')) {
             if (!(Test-Path -LiteralPath (Join-Path $inst $retained) -PathType Leaf)) {
                 throw "Case 6: expected $retained to remain after partial uninstall"
@@ -533,7 +533,7 @@ function Start-Process {
         Stop-Process -Id $lockProc.Id -Force -ErrorAction SilentlyContinue; [void]$lockProc.WaitForExit(3000)
         $retry = Invoke-Uninstaller $inst
         if ($retry.ExitCode -ne 0) { throw "Case 6 retry failed (exit $($retry.ExitCode)): $($retry.Error)" }
-        foreach ($gone in @('Atrium.exe', 'Settings\Atrium.Settings.exe', 'Settings\Atrium.Settings.dll', 'Uninstall.ps1', 'package-manifest.json')) {
+        foreach ($gone in @('AtriumGlass.exe', 'Settings\Atrium.Settings.exe', 'Settings\Atrium.Settings.dll', 'Uninstall.ps1', 'package-manifest.json')) {
             if (Test-Path -LiteralPath (Join-Path $inst $gone)) { throw "Case 6: official file remained after retry: $gone" }
         }
         Assert-SameBytes (Join-Path $inst $modSample.Path) $bMod 'Case 6 (after retry)'

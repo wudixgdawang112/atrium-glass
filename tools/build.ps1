@@ -1,14 +1,14 @@
 <#
 .SYNOPSIS
-  Builds Atrium and assembles a portable folder: dist/Atrium/.
+  Builds Atrium Glass and assembles a portable folder: dist/Atrium/.
 
 .DESCRIPTION
   native (CMake, MSVC) -> settings (dotnet publish, self-contained WinUI 3) -> dist.
   Layout:
-    dist/Atrium/Atrium.exe
+    dist/Atrium/AtriumGlass.exe
     dist/Atrium/Settings/Fonts/ (MiSans, D40; the core reads it from there)
     dist/Atrium/Settings/Atrium.Settings.exe (+ runtime)
-  -Zip also writes dist/Atrium-<version>-win-x64.zip; -Tests also builds the native tests (ctest).
+  -Zip also writes dist/AtriumGlass-<version>-win-x64.zip; -Tests also builds the native tests (ctest).
   -Ninja builds the native core with Ninja (exporting compile_commands.json).
   -NoPackage builds only the native targets and skips settings publish and dist/ packaging.
 #>
@@ -88,7 +88,7 @@ try {
     }
 
     if (Test-Path $dist) {
-        # A running Atrium (or its settings window) locks files: stop before deleting anything.
+        # A running Atrium Glass (or its settings window) locks files: stop before deleting anything.
         $full = (Resolve-Path $dist).Path
         $expected = [IO.Path]::GetFullPath((Join-Path $root $(if ($Development) { 'dist/Development/Atrium' } else { 'dist/Atrium' })))
         if (![string]::Equals($full, $expected, [StringComparison]::OrdinalIgnoreCase)) { throw 'Unexpected distribution path' }
@@ -103,7 +103,7 @@ try {
     dotnet publish settings/Atrium.Settings/Atrium.Settings.csproj -c $Configuration -p:AtriumDevelopment=$developmentBuild -o (Join-Path $dist "Settings")
     if ($LASTEXITCODE) { throw "settings publish failed" }
 
-    $exe = if ($Ninja) { Join-Path $buildDirectory 'Atrium.exe' } else { Join-Path "$buildDirectory/$Configuration" 'Atrium.exe' }
+    $exe = if ($Ninja) { Join-Path $buildDirectory 'AtriumGlass.exe' } else { Join-Path "$buildDirectory/$Configuration" 'AtriumGlass.exe' }
     Copy-Item $exe $dist
     $indexerExe = if ($Ninja) { Join-Path $buildDirectory 'AtriumIndexer.exe' } else { Join-Path "$buildDirectory/$Configuration" 'AtriumIndexer.exe' }
     Copy-Item $indexerExe $dist
@@ -140,8 +140,8 @@ try {
     [IO.File]::WriteAllText((Join-Path $distFull 'package-manifest.json'), $manifestJson + "`n", (New-Object System.Text.UTF8Encoding $false))
 
     if ($Zip) {
-        $zipPath = if ($Development) { Join-Path $root "dist/Development/Atrium-$version-development-win-x64.zip" }
-                   else { Join-Path $root "dist/Atrium-$version-win-x64.zip" }
+        $zipPath = if ($Development) { Join-Path $root "dist/Development/AtriumGlass-$version-development-win-x64.zip" }
+                   else { Join-Path $root "dist/AtriumGlass-$version-win-x64.zip" }
         if (Test-Path $zipPath) { Remove-Item $zipPath }
         Compress-Archive -Path $dist -DestinationPath $zipPath
         Write-Host "wrote $zipPath"

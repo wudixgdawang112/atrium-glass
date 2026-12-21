@@ -7,7 +7,7 @@
 // them for Atrium's cards). Everything is put back when the setting is turned
 // off or Atrium exits; what was changed is kept in system.json, so a run that
 // did not end cleanly is undone by the next start, or at once by the guard
-// (`Atrium.exe --guard`, main.cpp) that watches a run hiding them.
+// (`AtriumGlass.exe --guard`, main.cpp) that watches a run hiding them.
 #pragma once
 
 #include <windows.h>

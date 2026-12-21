@@ -1,5 +1,7 @@
 # Atrium 控件库
 
+> 说明：本文档沿用上游 Atrium Desktop 的术语，文中「Atrium」均指 **Atrium Glass**。
+
 版本 1.1 · 2026 年 12 月 · [English](CONTROLS_EN.md)
 
 Atrium 的每一种控件只有一个定义。本文定义它们的结构、尺寸与状态；原生界面与设置中心各有一份实现，两份实现都以本文为准。数值来自 [设计规范](DESIGN.md)（网格、字号、字色、形状、图标、状态），图标取自[图标库](ICONS.md)。

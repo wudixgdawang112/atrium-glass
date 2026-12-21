@@ -146,10 +146,10 @@ DesktopWidgets::DesktopWidgets(HINSTANCE instance)
           wc.lpszClassName = kHostClass;
           RegisterClassExW(&wc);
           // A hidden top-level window: timers, display changes, the menu's owner.
-          return CreateWindowExW(WS_EX_TOOLWINDOW, kHostClass, L"Atrium Widgets", WS_POPUP, 0, 0, 0, 0, nullptr, nullptr, instance, nullptr);
+          return CreateWindowExW(WS_EX_TOOLWINDOW, kHostClass, L"Atrium Glass Widgets", WS_POPUP, 0, 0, 0, 0, nullptr, nullptr, instance, nullptr);
       }()),
-      zSentinel_(CreateLayerHelper(instance, WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE, L"Atrium Z Sentinel")),
-      topmostFloor_(CreateLayerHelper(instance, WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE | WS_EX_TOPMOST, L"Atrium Topmost Floor")),
+      zSentinel_(CreateLayerHelper(instance, WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE, L"Atrium Glass Z Sentinel")),
+      topmostFloor_(CreateLayerHelper(instance, WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE | WS_EX_TOPMOST, L"Atrium Glass Topmost Floor")),
       oleReady_(SUCCEEDED(OleInitialize(nullptr))),
       weather_(std::make_unique<WeatherSource>(host_, WM_WIDGET_WEATHER)),
       bluetooth_(std::make_unique<BluetoothBatteries>(host_, WM_WIDGET_BLUETOOTH)),
@@ -390,7 +390,7 @@ void DesktopWidgets::BuildWidget(Widget& w)
     if (w.surface || !w.displayActive)
         return;
     // All widget surfaces stay WS_EX_NOACTIVATE; inline editing routes keyboard/IME via editHost_.
-    w.surface = std::make_unique<Surface>(instance_, L"Atrium Widget", false, 14.f, true);
+    w.surface = std::make_unique<Surface>(instance_, L"Atrium Glass Widget", false, 14.f, true);
     w.surface->SetRadius(kWidgetRadius);
     w.surface->SetMaterial(MaterialSurface::Widgets);
     w.surface->SetGlassless(material_ == WidgetMaterial::Color); // its own face, no glass under it

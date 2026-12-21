@@ -12,7 +12,7 @@ namespace atrium::index {
 
 inline constexpr wchar_t kIndexerPipeName[] = L"\\\\.\\pipe\\AtriumIndexer";
 inline constexpr wchar_t kIndexerServiceName[] = L"AtriumIndexer";
-inline constexpr wchar_t kIndexerServiceDisplayName[] = L"Atrium 增强搜索";
+inline constexpr wchar_t kIndexerServiceDisplayName[] = L"Atrium Glass 增强搜索";
 
 inline constexpr uint32_t kWireHeaderVersion = 1u;
 inline constexpr uint32_t kProtocolVersionV1 = 1u;

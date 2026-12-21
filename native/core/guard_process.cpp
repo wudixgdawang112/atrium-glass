@@ -250,7 +250,7 @@ void ClearAgentPid(const std::wstring& path)
         DeleteFileW(path.c_str());
 }
 
-// While Windows' taskbar or its banners are hidden, a second Atrium.exe (`--guard`, RunGuard)
+// While Windows' taskbar or its banners are hidden, a second AtriumGlass.exe (`--guard`, RunGuard)
 // watches this one: however it ends (a crash past the exception filter, abort, being killed),
 // what it changed in Windows is put back at once; while it does not respond, the taskbar shows.
 void EnsureGuard(HANDLE& guard)

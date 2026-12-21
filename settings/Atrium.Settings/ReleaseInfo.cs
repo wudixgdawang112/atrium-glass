@@ -12,14 +12,15 @@ internal sealed record ReleaseInfo(Version Version, string Tag, Uri Page, Uri? D
         Timeout = TimeSpan.FromSeconds(15),
         DefaultRequestHeaders =
         {
-            UserAgent = { new ProductInfoHeaderValue("Atrium-Desktop", "1.0") },
+            UserAgent = { new ProductInfoHeaderValue("AtriumGlass", "1.0") },
             Accept = { new MediaTypeWithQualityHeaderValue("application/vnd.github+json") },
         },
     };
 
     public static async Task<ReleaseInfo?> FetchLatestAsync(CancellationToken cancel)
     {
-        using var response = await Http.GetAsync("https://api.github.com/repos/wynter-yaxley/atrium-desktop/releases/latest", cancel);
+        const string Latest = "https://api.github.com/repos/wudixgdawang112/atrium-glass/releases/latest";
+        using var response = await Http.GetAsync(Latest, cancel);
         if (response.StatusCode == HttpStatusCode.NotFound) return null;
         response.EnsureSuccessStatusCode();
         using var stream = await response.Content.ReadAsStreamAsync(cancel);
@@ -38,7 +39,7 @@ internal sealed record ReleaseInfo(Version Version, string Tag, Uri Page, Uri? D
         string? digest = null;
         foreach (var asset in release.GetProperty("assets").EnumerateArray())
         {
-            if (asset.GetProperty("name").GetString() == $"Atrium-{number}-win-x64.zip")
+            if (asset.GetProperty("name").GetString() == $"AtriumGlass-{number}-win-x64.zip")
             {
                 download = new Uri(asset.GetProperty("browser_download_url").GetString()!);
                 digest = asset.TryGetProperty("digest", out var hash) ? hash.GetString() : null;

@@ -169,22 +169,22 @@ $installMutexAcquired = $false
 $failed = $false
 try {
     $installRoot = [IO.Path]::GetFullPath($PSScriptRoot).TrimEnd('\')
-    $coreExe = Join-Path $installRoot 'Atrium.exe'
+    $coreExe = Join-Path $installRoot 'AtriumGlass.exe'
     $settingsExe = Join-Path $installRoot 'Settings\Atrium.Settings.exe'
     $manifestPath = Join-Path $installRoot 'package-manifest.json'
     if (!$installRoot -or $installRoot -eq [IO.Path]::GetPathRoot($installRoot).TrimEnd('\')) {
-        throw '请从 Atrium 安装目录运行卸载程序。'
+        throw '请从 Atrium Glass 安装目录运行卸载程序。'
     }
     $hasBothExes = (Test-Path -LiteralPath $coreExe -PathType Leaf) -and (Test-Path -LiteralPath $settingsExe -PathType Leaf)
     $hasManifest = Test-Path -LiteralPath $manifestPath -PathType Leaf
 
     if (!$Confirmed) {
         if (!$hasBothExes -and !$hasManifest) {
-            throw '请从 Atrium 安装目录运行卸载程序。'
+            throw '请从 Atrium Glass 安装目录运行卸载程序。'
         }
         $answer = [Windows.Forms.MessageBox]::Show(
-            '卸载 Atrium？个人设置和桌面小组件布局将会保留。',
-            'Atrium', 'YesNo', 'Question', 'Button2')
+            '卸载 Atrium Glass？个人设置和桌面小组件布局将会保留。',
+            'Atrium Glass', 'YesNo', 'Question', 'Button2')
         if ($answer -ne [Windows.Forms.DialogResult]::Yes) { exit 0 }
     }
 
@@ -200,7 +200,7 @@ try {
     $hasBothExes = (Test-Path -LiteralPath $coreExe -PathType Leaf) -and (Test-Path -LiteralPath $settingsExe -PathType Leaf)
     $hasManifest = Test-Path -LiteralPath $manifestPath -PathType Leaf
     if (!$hasBothExes -and !$hasManifest) {
-        throw '请从 Atrium 安装目录运行卸载程序。'
+        throw '请从 Atrium Glass 安装目录运行卸载程序。'
     }
 
     # Resolve and verify ownership by path + SHA-256 before stopping running apps or deleting files.
@@ -208,8 +208,9 @@ try {
     $seenFiles = New-Object 'System.Collections.Generic.HashSet[string]' ([StringComparer]::OrdinalIgnoreCase)
     if ($hasManifest) {
         $ownedHashes = Read-PackageManifest $installRoot '当前安装目录'
-        if (!$hasBothExes -and (!$ownedHashes.ContainsKey('Atrium.exe') -or !$ownedHashes.ContainsKey('Settings\Atrium.Settings.exe'))) {
-            throw '请从 Atrium 安装目录运行卸载程序。'
+        $ownsCore = $ownedHashes.ContainsKey('AtriumGlass.exe') -or $ownedHashes.ContainsKey('Atrium.exe')
+        if (!$hasBothExes -and (!$ownsCore -or !$ownedHashes.ContainsKey('Settings\Atrium.Settings.exe'))) {
+            throw '请从 Atrium Glass 安装目录运行卸载程序。'
         }
     } else {
         $catalogCandidates = @((Join-Path $installRoot 'Settings\legacy-manifests.json'), (Join-Path $PSScriptRoot 'legacy-manifests.json'))
@@ -264,22 +265,27 @@ try {
                 [AtriumUninstallNative]::PostCloseForUninstall($process.Id)
                 if (!$process.WaitForExit(1000)) {
                     [void]$process.CloseMainWindow()
-                    if (!$process.WaitForExit(9000)) { throw '请关闭 Atrium 设置中心后重试。' }
+                    if (!$process.WaitForExit(9000)) { throw '请关闭 Atrium Glass 设置中心后重试。' }
                 }
             } else {
                 [void]$process.CloseMainWindow()
-                if (!$process.WaitForExit(10000)) { throw '请关闭 Atrium 设置中心后重试。' }
+                if (!$process.WaitForExit(10000)) { throw '请关闭 Atrium Glass 设置中心后重试。' }
             }
         } finally { $process.Dispose() }
     }
     if (Test-Path -LiteralPath $coreExe -PathType Leaf) {
         $quit = Start-Process -FilePath $coreExe -ArgumentList '--exit' -WindowStyle Hidden -PassThru
         try {
-            if (!$quit.WaitForExit(15000) -or $quit.ExitCode -ne 0) { throw 'Atrium 未能退出，请关闭后重试。' }
+            if (!$quit.WaitForExit(15000) -or $quit.ExitCode -ne 0) { throw 'Atrium Glass 未能退出，请关闭后重试。' }
         } finally { $quit.Dispose() }
     }
-    $appKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Atrium'
-    $registeredLocation = (Get-ItemProperty -LiteralPath $appKey -ErrorAction SilentlyContinue).InstallLocation
+    $appKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\AtriumGlass'
+    $legacyAppKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Atrium'
+    $registeredLocation = ''
+    foreach ($candidateKey in @($appKey, $legacyAppKey)) {
+        $candidateLocation = (Get-ItemProperty -LiteralPath $candidateKey -ErrorAction SilentlyContinue).InstallLocation
+        if (![string]::IsNullOrWhiteSpace($candidateLocation)) { $registeredLocation = $candidateLocation; break }
+    }
     $normalizedRegistered = ''
     if (![string]::IsNullOrWhiteSpace($registeredLocation)) {
         try { $normalizedRegistered = [IO.Path]::GetFullPath($registeredLocation).TrimEnd('\') }
@@ -297,18 +303,18 @@ try {
         $uninst = Start-Process @uninstArgs
         try {
             if (!$uninst.WaitForExit(30000) -or $uninst.ExitCode -ne 0) {
-                throw '未能卸载 Atrium 增强搜索服务，请确认权限后重试。'
+                throw '未能卸载 Atrium Glass 增强搜索服务，请确认权限后重试。'
             }
         } finally { $uninst.Dispose() }
     }
 
     $shell = New-Object -ComObject WScript.Shell
     $programs = [Environment]::GetFolderPath('Programs')
-    foreach ($name in @('Atrium.lnk', 'Atrium.Core.lnk')) {
+    foreach ($name in @('Atrium Glass.lnk', 'Atrium.lnk', 'Atrium.Core.lnk')) {
         $shortcut = Join-Path $programs $name
         if (Test-Path -LiteralPath $shortcut) {
             $target = $shell.CreateShortcut($shortcut).TargetPath
-            if ($target -eq $coreExe -or $target -eq (Join-Path $installRoot 'Atrium.Core.exe')) {
+            if ($target -eq $coreExe -or $target -eq (Join-Path $installRoot 'Atrium.exe') -or $target -eq (Join-Path $installRoot 'Atrium.Core.exe')) {
                 Remove-Item -LiteralPath $shortcut -Force
             }
         }
@@ -316,12 +322,15 @@ try {
     $taskName = 'Atrium Startup-' + [Security.Principal.WindowsIdentity]::GetCurrent().User.Value
     $task = Get-ScheduledTask -TaskPath '\' -TaskName $taskName -ErrorAction SilentlyContinue
     if ($task -and $task.Actions.Count -gt 0 -and $task.Actions[0].Execute -and
-        $task.Actions[0].Execute.Trim('"') -eq $coreExe) {
+        ($task.Actions[0].Execute.Trim('"') -eq $coreExe -or
+         $task.Actions[0].Execute.Trim('"') -eq (Join-Path $installRoot 'Atrium.exe'))) {
         Unregister-ScheduledTask -TaskPath '\' -TaskName $taskName -Confirm:$false
     }
     $runKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
     $startup = (Get-ItemProperty -LiteralPath $runKey -Name Atrium -ErrorAction SilentlyContinue).Atrium
-    if ($startup -eq ('"' + $coreExe + '"') -or $startup -eq ('"' + (Join-Path $installRoot 'Atrium.Core.exe') + '"')) {
+    $startupTargets = @('"' + $coreExe + '"', '"' + (Join-Path $installRoot 'Atrium.exe') + '"',
+        '"' + (Join-Path $installRoot 'Atrium.Core.exe') + '"')
+    if ($startupTargets -contains $startup) {
         Remove-ItemProperty -LiteralPath $runKey -Name Atrium
     }
 
@@ -334,9 +343,17 @@ try {
             try { [IO.Directory]::Delete($dir.FullName, $false) } catch { }
         }
     }
-    if (![string]::IsNullOrWhiteSpace($normalizedRegistered) -and
-        [string]::Equals($normalizedRegistered, $installRoot, [StringComparison]::OrdinalIgnoreCase)) {
-        Remove-Item -LiteralPath $appKey -Recurse -Force
+    foreach ($candidateKey in @($appKey, $legacyAppKey)) {
+        $candidateLocation = [string](Get-ItemProperty -LiteralPath $candidateKey -ErrorAction SilentlyContinue).InstallLocation
+        $candidateNormalized = ''
+        if (![string]::IsNullOrWhiteSpace($candidateLocation)) {
+            try { $candidateNormalized = [IO.Path]::GetFullPath($candidateLocation).TrimEnd('\') }
+            catch { $candidateNormalized = $candidateLocation.TrimEnd('\') }
+        }
+        if (![string]::IsNullOrWhiteSpace($candidateNormalized) -and
+            [string]::Equals($candidateNormalized, $installRoot, [StringComparison]::OrdinalIgnoreCase)) {
+            Remove-Item -LiteralPath $candidateKey -Recurse -Force
+        }
     }
     # Leave any files the user added to the application folder.
     # An app some process started there may still be in it: the empty folder then stays.
@@ -349,7 +366,7 @@ catch {
     if ($Quiet) {
         [Console]::Error.WriteLine($_.Exception.Message)
     } else {
-        [void][Windows.Forms.MessageBox]::Show($_.Exception.Message, 'Atrium', 'OK', 'Error')
+        [void][Windows.Forms.MessageBox]::Show($_.Exception.Message, 'Atrium Glass', 'OK', 'Error')
     }
 }
 finally {

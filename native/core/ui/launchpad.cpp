@@ -36,7 +36,7 @@ using kit::Alpha;
 } // namespace
 
 Launchpad::Launchpad(HINSTANCE instance, AppCatalog& catalog)
-    : surface_(instance, L"Atrium Launchpad", true, 0),
+    : surface_(instance, L"Atrium Glass Launchpad", true, 0),
       catalog_(catalog),
       searchField_(surface_, kCaretTimer, {{}, Icon::Search, true, false, false, 64}),
       editField_(surface_, kEditCaretTimer, {{}, std::nullopt, false, true, false, 40})

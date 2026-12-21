@@ -228,7 +228,7 @@ public sealed partial class SystemPage : UserControl
     internal void RefreshRemoteNote(bool trayHost)
     {
         RemoteNote.Text = RemoteAlways.IsChecked == true
-            ? Loc.T("Keep Atrium visible during remote access, recording and screen sharing.")
+            ? Loc.T("Keep Atrium Glass visible during remote access, recording and screen sharing.")
             : RemoteAuto.IsChecked != true ? Loc.T("Some remote apps may miss the taskbar.")
             : trayHost ? Loc.T("Detect RustDesk and UU Remote. Keep the RustDesk tray icon visible.")
             : Loc.T("Detects UU Remote only. To detect RustDesk too, enable Host tray icons and show the RustDesk tray icon.");

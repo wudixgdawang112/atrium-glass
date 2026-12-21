@@ -373,7 +373,7 @@ D2D1_RECT_F PaintCardIconContent(Canvas& c, const Theme& t, const Notice& n, D2D
         kit::BadgeDotAt(c, t, D2D1::Point2F(tx + 3.f, ty + 10.f), kit::BadgeTone::Accent);
     const float titleX = tx + (n.unread ? 11.f : 0.f);
     const float timeLeft = x + w - 156.f;
-    const std::wstring heading = !n.title.empty() ? n.title : (!n.app.empty() ? n.app : std::wstring(L"Atrium"));
+    const std::wstring heading = !n.title.empty() ? n.title : (!n.app.empty() ? n.app : std::wstring(L"Atrium Glass"));
     c.Text(heading, D2D1::RectF(titleX, ty, timeLeft - 6.f, ty + 20.f), design::kTypeBody, t.text, DWRITE_FONT_WEIGHT_SEMI_BOLD);
     c.Text(when, D2D1::RectF(timeLeft, ty + 2.f, x + w - 42.f, ty + 18.f), design::kTypeFootnote, t.faint, DWRITE_FONT_WEIGHT_NORMAL, 2);
     const std::wstring body = hideBody ? Tr(L"Content hidden") : n.body;
@@ -389,7 +389,7 @@ D2D1_RECT_F PaintCardTextContent(Canvas& c, const Theme& t, const Notice& n, D2D
     if (n.unread)
         kit::BadgeDotAt(c, t, D2D1::Point2F(tx + 3.f, ty + 8.f), kit::BadgeTone::Accent);
     const float nameX = tx + (n.unread ? 12 : 0);
-    std::wstring app = n.app.empty() ? L"Atrium" : n.app;
+    std::wstring app = n.app.empty() ? L"Atrium Glass" : n.app;
     if (n.count > 1)
         app = TrFormat(L"%s  \u00B7  %d messages", app.c_str(), n.count);
     c.Text(app, D2D1::RectF(nameX, ty, x + w - 170, ty + 16), design::kTypeFootnote, t.subtext, DWRITE_FONT_WEIGHT_SEMI_BOLD);

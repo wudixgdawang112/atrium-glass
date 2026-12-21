@@ -1,5 +1,7 @@
 # Atrium Icons
 
+> Note: this document keeps the upstream Atrium Desktop terminology; "Atrium" refers to **Atrium Glass**.
+
 [中文](ICONS.md)　·　[Design Guidelines](DESIGN_EN.md)　·　[Control Library](CONTROLS_EN.md)
 
 Every icon in Atrium comes from one set of masters, is drawn by one set of rules, and each meaning has exactly one icon. This document defines how icons are drawn, sized, coloured, named and what they mean. The system rules for icon boxes and sizes are in [the guidelines, §7](DESIGN_EN.md#7-icons); the controls that use icons are in [the control library](CONTROLS_EN.md).

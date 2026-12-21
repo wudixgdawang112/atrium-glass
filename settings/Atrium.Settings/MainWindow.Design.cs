@@ -88,7 +88,7 @@ public sealed partial class MainWindow
             Loc.T("One spacing scale; one accent colour, everything else neutral grey. Ink on glass follows the brightness behind it."),
             SpaceAndColour()));
         DesignStack.Children.Add(Section(Loc.T("Icons", "design"),
-            Loc.T("Atrium draws every icon from its own set: one grid, round caps and joins, a stroke as heavy as the text beside it. Functions keep the metaphors Windows users know."),
+            Loc.T("Atrium Glass draws every icon from its own set: one grid, round caps and joins, a stroke as heavy as the text beside it. Functions keep the metaphors Windows users know."),
             IconsCard()));
         DesignStack.Children.Add(Section(Loc.T("Controls"),
             Loc.T("Each control is defined once and looks the same in every panel and in these settings. Hover, press and drag them."),
@@ -127,7 +127,7 @@ public sealed partial class MainWindow
         var foot = new StackPanel { Spacing = 8 };
         foot.Children.Add(Text(Loc.T("Technical details"), "TitleStyle"));
         var why = Text(
-            Loc.T("Curves, materials, type, corners, spacing, icons, controls, states and layers: the same values Atrium runs with."),
+            Loc.T("Curves, materials, type, corners, spacing, icons, controls, states and layers: the same values Atrium Glass runs with."),
             "RowNoteStyle");
         why.Margin = new Thickness(0, 0, 0, 8);
         foot.Children.Add(why);

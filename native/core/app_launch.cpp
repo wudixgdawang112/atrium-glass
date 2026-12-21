@@ -39,7 +39,8 @@ AtriumWindowInfo VerifiedAtriumWindowInfo(HWND window)
     const std::wstring image = ProcessImagePath(pid);
     const size_t slash = image.find_last_of(L"\\/");
     const std::wstring base = slash == std::wstring::npos ? image : image.substr(slash + 1);
-    if (!image.empty() && FoldCase(base) == L"atrium.exe")
+    const std::wstring name = FoldCase(base);
+    if (!image.empty() && (name == L"atriumglass.exe" || name == L"atrium.exe"))
         return {pid, image};
     return {};
 }
@@ -143,14 +144,14 @@ void OpenSettingsImpl(const wchar_t* page, bool showErrorUi)
             std::wstring message = std::wstring(Tr(L"Could not start")) + L"\n" + exe;
             if (result.error)
                 message += L"\nWin32 " + std::to_wstring(result.error);
-            MessageBoxW(nullptr, message.c_str(), L"Atrium", MB_ICONWARNING);
+            MessageBoxW(nullptr, message.c_str(), L"Atrium Glass", MB_ICONWARNING);
         }
         return;
     }
     Log(L"settings: Atrium.Settings.exe not found next to %s", dir.c_str());
     if (showErrorUi) {
-        MessageBoxW(nullptr, Tr(L"Atrium.Settings.exe was not found. Make sure the Settings folder in the installation directory is complete."), L"Atrium",
-                    MB_ICONWARNING);
+        MessageBoxW(nullptr, Tr(L"Atrium.Settings.exe was not found. Make sure the Settings folder in the installation directory is complete."),
+                    L"Atrium Glass", MB_ICONWARNING);
     }
 }
 
@@ -177,7 +178,7 @@ std::thread StartLogonUpdate(const Settings& settings)
 std::optional<int> HandleLaunchCommand(const CoreLaunchOptions& launch, HINSTANCE instance)
 {
     if (launch.uninstall) {
-        if (MessageBoxW(nullptr, Tr(L"Uninstall Atrium? Your personal settings and desktop widget layout will be kept."), L"Atrium",
+        if (MessageBoxW(nullptr, Tr(L"Uninstall Atrium Glass? Your personal settings and desktop widget layout will be kept."), L"Atrium Glass",
                         MB_YESNO | MB_ICONQUESTION | MB_DEFBUTTON2 | MB_SETFOREGROUND) != IDYES)
             return 0;
         wchar_t system[MAX_PATH]{};
@@ -204,7 +205,7 @@ std::optional<int> HandleLaunchCommand(const CoreLaunchOptions& launch, HINSTANC
 bool ReplaceOtherInstanceIfConfirmed(HWND other, bool same, const std::wstring& selfExe)
 {
     if (!same && other &&
-        MessageBoxW(nullptr, Tr(L"Atrium is running from another location. Quit it and use the version in this folder?"), L"Atrium",
+        MessageBoxW(nullptr, Tr(L"Atrium Glass is running from another location. Quit it and use the version in this folder?"), L"Atrium Glass",
                     MB_YESNO | MB_ICONQUESTION | MB_SETFOREGROUND) != IDYES) {
         return false;
     }

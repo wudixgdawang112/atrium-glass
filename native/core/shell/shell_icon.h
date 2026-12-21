@@ -40,7 +40,7 @@ bool PinPathHasUsableIcon(const std::wstring& pinPath);
 bool LoadShellImage(const std::wstring& parsingName, int sizePx, IconImage& out, bool thumbnail = false);
 // Loads an icon from a path and resource index (e.g. from PKEY_AppUserModel_RelaunchIconResource).
 bool LoadIconResourceImage(const std::wstring& path, int index, int sizePx, IconImage& out);
-// Atrium's own programs (Atrium.exe, Atrium.Settings.exe): their icon read from the file
+// Atrium's own programs (AtriumGlass.exe, Atrium.Settings.exe): their icon read from the file
 // itself, not from the shell's icon cache or Explorer's tray snapshot, which keep the icon an
 // earlier build had at the same path. False for any other program.
 bool LoadAtriumIcon(const std::wstring& exePath, int sizePx, IconImage& out);

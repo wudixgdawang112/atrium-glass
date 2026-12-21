@@ -1,4 +1,4 @@
-# Observe an existing Atrium process without starting, stopping or reconfiguring it.
+# Observe an existing Atrium Glass process without starting, stopping or reconfiguring it.
 # Run once at idle and again during the same interaction on a fixed display/GPU.
 [CmdletBinding()]
 param(
@@ -10,7 +10,7 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 $process = Get-Process -Id $ProcessId
-if ($process.ProcessName -notin 'Atrium', 'Atrium.Settings', 'AtriumIndexer') { throw 'Choose an Atrium, Atrium.Settings or AtriumIndexer process.' }
+if ($process.ProcessName -notin 'AtriumGlass', 'Atrium.Settings', 'AtriumIndexer') { throw 'Choose an AtriumGlass, Atrium.Settings or AtriumIndexer process.' }
 $service = $process.ProcessName -eq 'AtriumIndexer'
 if (!('AtriumMeasure.Gui' -as [type])) {
     Add-Type -Namespace AtriumMeasure -Name Gui -MemberDefinition @'

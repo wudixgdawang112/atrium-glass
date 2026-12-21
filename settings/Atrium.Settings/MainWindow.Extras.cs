@@ -157,7 +157,7 @@ public sealed partial class MainWindow
             },
         };
         panel.Children.Add(sections);
-        _sbClipSource = Segments("sidebarclipsource", [("System clipboard", "system"), ("Atrium clipboard", "atrium")],
+        _sbClipSource = Segments("sidebarclipsource", [("System clipboard", "system"), ("Atrium Glass clipboard", "atrium")],
             tag => { CurrentSettings.SidebarClipboardSource = tag; UpdateSidebarControls(); });
         _sbClipNote = Text("", "RowNoteStyle");
         _sbClipLimit = Segments("sidebarcliplimit", [("100", "100"), ("200", "200"), ("500", "500"), ("1000", "1000")],
@@ -272,7 +272,7 @@ public sealed partial class MainWindow
         _spEnhancedUpdate.Click += OnEnhancedSearchUpdate;
         // Atrium reads WSL itself, with or without the service; shown once a distribution is registered.
         _spWslSwitch = Toggle("Search WSL files", "Search WSL files",
-            "Finds files in the home folders of running Linux distributions, and lets you type wsl: to search only them. Atrium reads their names itself; enhanced search is not needed.",
+            "Finds files in the home folders of running Linux distributions, and lets you type wsl: to search only them. Atrium Glass reads their names itself; enhanced search is not needed.",
             (s, on) => s.SpotlightWsl = on);
         _spWslSwitch.Visibility = WslInstalled() ? Visibility.Visible : Visibility.Collapsed;
         // the menu bar's magnifier is on the menu bar's page
@@ -307,7 +307,7 @@ public sealed partial class MainWindow
         _loading = was;
         string? msg = state == EnhancedSearch.State.Stopped ? Loc.T("Installed, but the service is not running.") : null;
         bool outdated = EnhancedSearch.Outdated();
-        if (outdated) msg = Loc.T("A newer search service came with this Atrium.");
+        if (outdated) msg = Loc.T("A newer search service came with this Atrium Glass.");
         SetEnhancedHint(msg);
         _spEnhancedUpdate?.Visibility = outdated ? Visibility.Visible : Visibility.Collapsed;
     }
