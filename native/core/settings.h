@@ -264,7 +264,8 @@ struct Settings {
     bool rememberGames = false;
     bool startOnLogin = true;        // independent of starting/stopping the current session
     std::wstring startupMode = L"run"; // run (HKCU Run entry) | task (Task Scheduler logon task)
-    bool autoUpdate = false;         // check GitHub releases on startup and periodically; off by default: an update from the upstream repository would replace this tree's own build
+    bool autoUpdate =
+        false; // check GitHub releases on startup and periodically; off by default: an update from the upstream repository would replace this tree's own build
     // Pinned apps; nullopt = never saved yet (first run imports the Windows pins).
     std::optional<std::vector<PinnedApp>> pins;
 

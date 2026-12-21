@@ -43,8 +43,8 @@ constexpr unsigned kPollMissesPerStep = 2;
 // Windows changes that can alter what the desktop shows. These out-of-context hooks are
 // delivered to the hooking thread's message queue, so the render thread pumps them in its
 // idle wait (see WaitForRenderTick).
-constexpr DWORD kScreenEvents[] = {EVENT_SYSTEM_FOREGROUND, EVENT_SYSTEM_MOVESIZEEND, EVENT_SYSTEM_MINIMIZESTART, EVENT_SYSTEM_MINIMIZEEND, EVENT_OBJECT_SHOW,
-                                   EVENT_OBJECT_HIDE, EVENT_OBJECT_LOCATIONCHANGE};
+constexpr DWORD kScreenEvents[] = {EVENT_SYSTEM_FOREGROUND, EVENT_SYSTEM_MOVESIZEEND, EVENT_SYSTEM_MINIMIZESTART, EVENT_SYSTEM_MINIMIZEEND,
+                                   EVENT_OBJECT_SHOW,       EVENT_OBJECT_HIDE,        EVENT_OBJECT_LOCATIONCHANGE};
 constexpr unsigned kScreenEventCount = sizeof(kScreenEvents) / sizeof(kScreenEvents[0]);
 std::atomic<uint32_t> g_screenEventSeq{0};
 

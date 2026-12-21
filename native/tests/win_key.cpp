@@ -125,16 +125,15 @@ TEST(WinKeyTest, LetterShortcutsOpenTheirOwnSurface)
     constexpr unsigned kAll = WinKeyShortcutSearch | WinKeyShortcutControlCenter | WinKeyShortcutQuickLinks | WinKeyShortcutTaskView;
     WinKeyState s;
     auto key = [&](DWORD vk, bool down, bool winDown, unsigned shortcuts = 0, bool passThrough = false, bool modified = false, bool injected = false,
-                   bool alone = true, bool numbers = true) {
-        return StepWinKey(s, vk, down, winDown, passThrough, modified, injected, alone, numbers, shortcuts);
-    };
+                   bool alone = true,
+                   bool numbers = true) { return StepWinKey(s, vk, down, winDown, passThrough, modified, injected, alone, numbers, shortcuts); };
 
     struct Case {
         DWORD vk;
         WPARAM notify;
     };
-    for (const Case& c : {Case{'S', kWinKeyNotifySearch}, Case{'A', kWinKeyNotifyControlCenter}, Case{'X', kWinKeyNotifyQuickLinks},
-                          Case{VK_TAB, kWinKeyNotifyTaskView}}) {
+    for (const Case& c :
+         {Case{'S', kWinKeyNotifySearch}, Case{'A', kWinKeyNotifyControlCenter}, Case{'X', kWinKeyNotifyQuickLinks}, Case{VK_TAB, kWinKeyNotifyTaskView}}) {
         s = {};
         key(VK_LWIN, true, false, kAll);
         WinKeyAction a = key(c.vk, true, true, kAll);
@@ -167,9 +166,8 @@ TEST(WinKeyTest, LetterShortcutsYieldToEveryPassThrough)
     constexpr unsigned kAll = WinKeyShortcutSearch | WinKeyShortcutControlCenter | WinKeyShortcutQuickLinks | WinKeyShortcutTaskView;
     WinKeyState s;
     auto key = [&](DWORD vk, bool down, bool winDown, unsigned shortcuts = 0, bool passThrough = false, bool modified = false, bool injected = false,
-                   bool alone = true, bool numbers = true) {
-        return StepWinKey(s, vk, down, winDown, passThrough, modified, injected, alone, numbers, shortcuts);
-    };
+                   bool alone = true,
+                   bool numbers = true) { return StepWinKey(s, vk, down, winDown, passThrough, modified, injected, alone, numbers, shortcuts); };
 
     s = {};
     key(VK_LWIN, true, false, 0);

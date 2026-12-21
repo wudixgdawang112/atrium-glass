@@ -42,8 +42,8 @@ struct StandaloneWinKey {
 StandaloneWinKey g_standalone;
 int g_standaloneToken = 0;
 
-bool HandleKey(WinKeyState& state, const std::atomic<bool>& startMenuOpen, bool alone, bool numbers, HWND notify, UINT msg, DWORD vk, DWORD scan,
-               bool extended, bool down, bool injected, ULONG_PTR extraInfo)
+bool HandleKey(WinKeyState& state, const std::atomic<bool>& startMenuOpen, bool alone, bool numbers, HWND notify, UINT msg, DWORD vk, DWORD scan, bool extended,
+               bool down, bool injected, ULONG_PTR extraInfo)
 {
     if (extraInfo == kAtriumSyntheticKey || (injected && IsWindowsKey(vk)))
         return false;
@@ -53,10 +53,10 @@ bool HandleKey(WinKeyState& state, const std::atomic<bool>& startMenuOpen, bool 
     const HWND fg = (freshWin && !startOpen) ? GetForegroundWindow() : nullptr;
     const bool inGame = freshWin && !startOpen && GameInForeground();
     const bool passThrough = (fg != nullptr && (WindowHasHigherIntegrity(fg) || IsSystemStartMenuWindow(fg))) || inGame;
-    const bool modified = (freshWin || (down && state.key != 0)) &&
-                          ((GetAsyncKeyState(VK_SHIFT) | GetAsyncKeyState(VK_CONTROL) | GetAsyncKeyState(VK_MENU)) & 0x8000) != 0;
-    const WinKeyAction action = StepWinKey(state, vk, down, winAsync, passThrough, modified, injected, alone, numbers,
-                                           g_shortcuts.load(std::memory_order_acquire));
+    const bool modified =
+        (freshWin || (down && state.key != 0)) && ((GetAsyncKeyState(VK_SHIFT) | GetAsyncKeyState(VK_CONTROL) | GetAsyncKeyState(VK_MENU)) & 0x8000) != 0;
+    const WinKeyAction action =
+        StepWinKey(state, vk, down, winAsync, passThrough, modified, injected, alone, numbers, g_shortcuts.load(std::memory_order_acquire));
     if (action.maskRelease) {
         // Keep the placeholder and release in a single batch. If Windows blocks
         // SendInput (for example after a focus change), pass the physical release.

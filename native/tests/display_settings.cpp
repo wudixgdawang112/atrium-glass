@@ -525,11 +525,11 @@ TEST(DisplaySettingsTest, SettingsNormalization)
 
     Settings rememberOn;
     rememberOn.rememberGames = true;
-    EXPECT_TRUE(!Settings{}.rememberGames && Settings::FromJson(LR"({})", Settings{}, parsed) && !parsed.rememberGames)
-        << "rememberGames defaults to false";
+    EXPECT_TRUE(!Settings{}.rememberGames && Settings::FromJson(LR"({})", Settings{}, parsed) && !parsed.rememberGames) << "rememberGames defaults to false";
     EXPECT_TRUE(Settings::FromJson(LR"({"rememberGames":true})", Settings{}, parsed) && parsed.rememberGames) << "rememberGames true parses";
     EXPECT_TRUE(Settings::FromJson(rememberOn.ToJson(), Settings{}, parsed) && parsed.rememberGames) << "rememberGames true persists across round trip";
-    EXPECT_TRUE(Settings::FromJson(LR"({"rememberGames":"bad"})", rememberOn, parsed) && parsed.rememberGames) << "malformed rememberGames retains current value";
+    EXPECT_TRUE(Settings::FromJson(LR"({"rememberGames":"bad"})", rememberOn, parsed) && parsed.rememberGames)
+        << "malformed rememberGames retains current value";
 
     Settings taskStartup;
     taskStartup.startupMode = L"task";

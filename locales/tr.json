@@ -1651,6 +1651,6 @@
   "Moved %d shortcuts": "%d kısayol taşındı",
   "Added: %d · Already in Launchpad: %d · Skipped: %d · Recycle Bin": "Eklenen: %d · Zaten Launchpad'de: %d · Atlanan: %d · Geri Dönüşüm Kutusu",
   "Hidden system icons: %d": "Gizlenen sistem simgeleri: %d",
-  "Hidden system icons: %d (%d already hidden)": "Gizlenen sistem simgeleri: %d (%d zaten gizliydi)"
+  "Hidden system icons: %d (%d already hidden)": "Gizlenen sistem simgeleri: %d (%d tanesi zaten gizliydi)"
  }
 }

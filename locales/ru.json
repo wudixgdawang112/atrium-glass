@@ -1651,6 +1651,6 @@
   "Moved %d shortcuts": "Перемещено ярлыков: %d",
   "Added: %d · Already in Launchpad: %d · Skipped: %d · Recycle Bin": "Добавлено: %d · Уже в «Запуске»: %d · Пропущено: %d · Корзина",
   "Hidden system icons: %d": "Скрыто системных значков: %d",
-  "Hidden system icons: %d (%d already hidden)": "Скрыто системных значков: %d (ещё %d уже были скрыты)"
+  "Hidden system icons: %d (%d already hidden)": "Скрыто системных значков: %d (из них %d уже были скрыты)"
  }
 }
