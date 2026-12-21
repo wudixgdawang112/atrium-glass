@@ -194,6 +194,8 @@
 
 应用 id 是 AppsFolder 里的解析名（AUMID、已知文件夹路径）或快捷方式的完整路径。没有 `tiles` 键时，菜单显示 Windows 开始菜单的固定项；用户第一次拖动、建文件夹、固定或移除时，把当时的固定项复制进来，之后与 Windows 的固定项互不影响；右键空白处“恢复为 Windows 开始菜单的固定项”删去 `tiles`。已卸载的应用不显示。
 
+启动台的「Import desktop shortcuts」（右键启动台空白处或“全部”分类）先扫描桌面上的 `.lnk` / `.url` 再弹出确认菜单，两个动作：`Move to the Recycle Bin` 只导入（把可导入的快捷方式移入回收站并加入启动台）；`Move and hide system icons` 在导入之后再隐藏桌面的五个系统图标（此电脑、控制面板、用户文件夹、网络、回收站）。隐藏只写 `HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\HideDesktopIcons\NewStartPanel` 下这五个 CLSID 的 DWORD 值为 1，`ClassicStartPanel` 仅在它已存在时才写，已经隐藏的值不重写，写后刷新桌面（`SHChangeNotify`）；写入前逐个记录原值，缺键记为缺键。通知卡片上的 `Revert` 同时恢复快捷方式与隐藏前的图标可见性（原来缺键的删回缺键，而不是写 0）；这是用户主动的改动，Atrium 崩溃后不自动恢复。
+
 预设只改材质键（transparency、blur、refraction、edge、dispersion、highlight、shadow、tint、tintStrength），不改布局与内容键。预设由 `BarSettings.cs` 的 `Liquid()` / `Frosted()` / `Clear()` 定义，液态默认值与 `native/core/settings.h` 保持一致。
 
 ## 管道

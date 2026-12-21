@@ -12,10 +12,8 @@ namespace atrium::desktop_system_icons {
 namespace {
 
 constexpr SystemIcon kSystemIcons[] = {
-    {L"This PC", L"{20D04FE0-3AEA-1069-A2D8-08002B30309D}"},
-    {L"Control Panel", L"{5399E694-6CE5-4D6C-8FCE-1D8870FDCBA0}"},
-    {L"User Files", L"{59031a47-3f72-44a7-89c5-5595fe6b30ee}"},
-    {L"Network", L"{018D5C66-4533-4307-9B53-224DE2ED1FE6}"},
+    {L"This PC", L"{20D04FE0-3AEA-1069-A2D8-08002B30309D}"},     {L"Control Panel", L"{5399E694-6CE5-4D6C-8FCE-1D8870FDCBA0}"},
+    {L"User Files", L"{59031a47-3f72-44a7-89c5-5595fe6b30ee}"},  {L"Network", L"{018D5C66-4533-4307-9B53-224DE2ED1FE6}"},
     {L"Recycle Bin", L"{645FF040-5081-101B-9F08-00AA002F954E}"},
 };
 
@@ -88,10 +86,7 @@ bool OpenExisting(const std::wstring& path, REGSAM access, RegKey& key, bool& ex
     return true;
 }
 
-bool SameValue(const RegistryValue& a, const RegistryValue& b)
-{
-    return a.present == b.present && (!a.present || (a.type == b.type && a.data == b.data));
-}
+bool SameValue(const RegistryValue& a, const RegistryValue& b) { return a.present == b.present && (!a.present || (a.type == b.type && a.data == b.data)); }
 
 bool DeleteValue(HKEY key, const wchar_t* name)
 {
@@ -141,8 +136,7 @@ bool RestoreKey(const std::wstring& path, bool keyExisted, bool classic, const s
         return true;
     }
     if (!currentlyExists) {
-        const LSTATUS created =
-            RegCreateKeyExW(HKEY_CURRENT_USER, path.c_str(), 0, nullptr, 0, KEY_QUERY_VALUE | KEY_SET_VALUE, nullptr, key.Put(), nullptr);
+        const LSTATUS created = RegCreateKeyExW(HKEY_CURRENT_USER, path.c_str(), 0, nullptr, 0, KEY_QUERY_VALUE | KEY_SET_VALUE, nullptr, key.Put(), nullptr);
         if (created != ERROR_SUCCESS)
             return false;
         anyChange = true;
@@ -169,10 +163,7 @@ const std::vector<SystemIcon>& SystemIcons()
     return icons;
 }
 
-bool IsHiddenValue(const RegistryValue& value)
-{
-    return value.present && value.type == REG_DWORD && value.data.size() == sizeof(DWORD) && value.dword == 1;
-}
+bool IsHiddenValue(const RegistryValue& value) { return value.present && value.type == REG_DWORD && value.data.size() == sizeof(DWORD) && value.dword == 1; }
 
 bool ReadSnapshot(const std::wstring& subKey, Snapshot& snapshot)
 {

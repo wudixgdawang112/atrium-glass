@@ -860,8 +860,8 @@ void Launchpad::ImportDesktopShortcuts(bool hideSystemIcons)
         dirs, [this](const std::wstring& key) { return TargetPresentInLaunchpad(key); },
         [this](size_t newCount) { return layout_.customApps.size() + newCount <= 256; },
         [this](const std::vector<desktop_shortcut::ShortcutInfo>& added) { return AddImportedShortcuts(added, -1); }, options);
-    Log(L"launchpad: desktop import scanned %zu, added %zu, already %zu, skipped %zu, moved %zu, hidden system icons %zu, already hidden %zu",
-        outcome.scanned, outcome.added, outcome.existing, outcome.skipped, outcome.moved.size(), outcome.hiddenSystemIcons, outcome.alreadyHiddenSystemIcons);
+    Log(L"launchpad: desktop import scanned %zu, added %zu, already %zu, skipped %zu, moved %zu, hidden system icons %zu, already hidden %zu", outcome.scanned,
+        outcome.added, outcome.existing, outcome.skipped, outcome.moved.size(), outcome.hiddenSystemIcons, outcome.alreadyHiddenSystemIcons);
     std::optional<size_t> hiddenSystemIcons;
     if (outcome.systemIconsRequested)
         hiddenSystemIcons = outcome.hiddenSystemIcons;

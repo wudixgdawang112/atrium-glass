@@ -281,9 +281,8 @@ TEST(DesktopSystemIcons, ImportWithHideUndoesShortcutsAndSystemIconsTogether)
         ExpectDword(newKey, icon.clsid, 1);
     EXPECT_FALSE(KeyExists(classicKey));
 
-    const NoticeText text =
-        FormatLaunchpadImportNotice(outcome.added, outcome.existing, outcome.skipped, !outcome.undoToken.empty(), outcome.hiddenSystemIcons,
-                                    outcome.alreadyHiddenSystemIcons);
+    const NoticeText text = FormatLaunchpadImportNotice(outcome.added, outcome.existing, outcome.skipped, !outcome.undoToken.empty(), outcome.hiddenSystemIcons,
+                                                        outcome.alreadyHiddenSystemIcons);
     EXPECT_NE(text.body.find(L"Hidden system icons: 1 (4 already hidden)"), std::wstring::npos);
     EXPECT_NE(text.body.find(L"Revert"), std::wstring::npos);
 

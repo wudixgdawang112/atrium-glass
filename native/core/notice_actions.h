@@ -53,6 +53,6 @@ struct NoticeText {
 };
 // The wording of the desktop-shortcut import card; canUndo appends the Revert hint and engaged
 // hiddenSystemIcons names how many desktop system icons the same action hid.
-NoticeText FormatLaunchpadImportNotice(size_t added, size_t existing, size_t skipped, bool canUndo,
-                                       std::optional<size_t> hiddenSystemIcons = std::nullopt, size_t alreadyHiddenSystemIcons = 0);
+NoticeText FormatLaunchpadImportNotice(size_t added, size_t existing, size_t skipped, bool canUndo, std::optional<size_t> hiddenSystemIcons = std::nullopt,
+                                       size_t alreadyHiddenSystemIcons = 0);
 } // namespace atrium

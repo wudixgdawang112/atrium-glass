@@ -600,8 +600,8 @@ NoticeText FormatLaunchpadImportNotice(size_t added, size_t existing, size_t ski
     return text;
 }
 
-bool PostLaunchpadImportNotice(size_t added, size_t existing, size_t skipped, std::wstring_view undoToken,
-                               std::optional<size_t> hiddenSystemIcons, size_t alreadyHiddenSystemIcons)
+bool PostLaunchpadImportNotice(size_t added, size_t existing, size_t skipped, std::wstring_view undoToken, std::optional<size_t> hiddenSystemIcons,
+                               size_t alreadyHiddenSystemIcons)
 {
     const HWND host = FindWindowW(kHostClass, nullptr);
     if (!host)

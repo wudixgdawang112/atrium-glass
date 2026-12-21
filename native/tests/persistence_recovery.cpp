@@ -345,6 +345,56 @@ TEST(PersistenceRecoveryTest, SystemChromeTaskbar)
     EXPECT_FALSE(lastRecord.autoHide) << "failed SetAutoHide rolls back autoHide claim in system.json";
 }
 
+TEST(PersistenceRecoveryTest, TaskbarAutoHideAlreadyOnIsTurnedOffWhenShown)
+{
+    using namespace atrium;
+    const TempDir temp(L"atrium-persist-");
+    const fs::path dir = temp.path / L"autohide_already_on";
+    fs::create_directories(dir);
+    const fs::path sysPath = dir / L"system.json";
+    bool autoHideOn = true; // left on with no recovery record, as after a failed restore and a lost record
+    int setAutoHideCalls = 0;
+    std::vector<bool> applied;
+    TaskbarChromeState state;
+    TaskbarChromeOps ops{
+        .queryAutoHide = [&]() -> std::optional<bool> { return autoHideOn; },
+        .setAutoHide =
+            [&](bool on) {
+                ++setAutoHideCalls;
+                applied.push_back(on);
+                autoHideOn = on;
+                return true;
+            },
+        .hasShellTaskbar = [] { return true; },
+        .hideTaskbars = [] {},
+        .showTaskbars = [] {},
+        .watch = [] {},
+        .stopWatch = [] {},
+        .scheduleRefit = [] {},
+        .setHidden = [](bool) {},
+        .saveRecord = [&](const ChromeRecord& rec) { return SaveChromeRecord(sysPath.wstring(), rec); },
+    };
+
+    ApplyTaskbarHidden(true, state, {}, ops);
+    EXPECT_TRUE(state.hidden) << "hiding works with auto-hide already on";
+    EXPECT_TRUE(state.autoHideOurs) << "auto-hide on while the taskbar is hidden is claimed, not left behind";
+    EXPECT_EQ(setAutoHideCalls, 0) << "auto-hide already on is not set again";
+    winrt::Windows::Data::Json::JsonObject parsed{nullptr};
+    EXPECT_TRUE(fs::exists(sysPath)) << "the recovery record keeps autoHide while the taskbar is hidden";
+    EXPECT_TRUE(ParseJsonFile(sysPath, parsed)) << "parse system.json after hiding";
+    EXPECT_TRUE(JsonFlag(parsed, L"taskbarHidden")) << "the record keeps taskbarHidden";
+    EXPECT_TRUE(JsonFlag(parsed, L"autoHide")) << "the record keeps autoHide";
+
+    ApplyTaskbarHidden(false, state, {}, ops);
+    EXPECT_FALSE(state.hidden) << "the taskbar is shown again";
+    EXPECT_FALSE(state.autoHideOurs) << "showing the taskbar puts auto-hide back off";
+    EXPECT_EQ(setAutoHideCalls, 1) << "showing the taskbar turns auto-hide off once";
+    EXPECT_EQ(applied, (std::vector<bool>{false})) << "showing turns auto-hide off, never on";
+    EXPECT_FALSE(autoHideOn) << "the taskbar no longer vanishes on its own after Atrium restores it";
+    EXPECT_FALSE(fs::exists(sysPath)) << "system.json is removed once everything is restored";
+    EXPECT_FALSE(HasTmpFiles(dir)) << "no temporary record files are left behind";
+}
+
 TEST(PersistenceRecoveryTest, SystemChromeBanners)
 {
     using namespace atrium;

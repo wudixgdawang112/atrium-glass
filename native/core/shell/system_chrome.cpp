@@ -369,15 +369,21 @@ void ApplyTaskbarHidden(bool hidden, TaskbarChromeState& state, const ChromeReco
     if (hidden) {
         const auto autoHide = ops.queryAutoHide();
         const bool needAutoHide = autoHide.has_value() && !*autoHide;
+        // Auto-hide that is already on is claimed too: Atrium relies on it while the taskbar is
+        // hidden, and an earlier run that could not undo it (or lost its recovery record) would
+        // otherwise leave the taskbar to vanish again as soon as Atrium shows it.
+        const bool alreadyAutoHide = autoHide.value_or(false);
         ChromeRecord intended = bannerRecord;
         intended.taskbarHidden = true;
-        intended.autoHide = state.autoHideOurs || needAutoHide;
+        intended.autoHide = state.autoHideOurs || autoHide.has_value();
         if (!ops.saveRecord(intended)) {
             Log(L"chrome: could not save recovery record; system taskbar left visible");
             return;
         }
         state.hidden = true;
         ops.setHidden(true);
+        if (alreadyAutoHide)
+            state.autoHideOurs = true;
         if (needAutoHide) {
             if (ops.setAutoHide(true)) {
                 state.autoHideOurs = true;
