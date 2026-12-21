@@ -1,6 +1,6 @@
 # MiSans
 
-Atrium Glass 的界面字体（D40）。这里是小米 MiSans 的三个字重，未经任何修改，作为 Atrium Glass 的一部分随附：
+Atrium Glass 的界面字体（D40）。这里是小米 MiSans 的三个字重，未经任何修改，随 Atrium Glass 的 Release 便携包附带（字体文件不纳入 Git 源码仓库）：
 
 | 文件 | 字重（OS/2） | 在 Atrium Glass 中的用途 |
 |---|---|---|

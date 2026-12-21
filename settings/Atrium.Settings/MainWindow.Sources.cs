@@ -437,8 +437,12 @@ public sealed partial class MainWindow
     {
         if (vm.Bundled.Length > 0)
         {
-            vm.Icon = new BitmapImage(new Uri(Path.Combine(AppContext.BaseDirectory, "Assets", "Apps", vm.Bundled + ".png"))) { DecodePixelWidth = 96 };
-            return;
+            // Bundled logos are optional: third-party trademarks are not shipped. Use one when present.
+            string bundled = Path.Combine(AppContext.BaseDirectory, "Assets", "Apps", vm.Bundled + ".png");
+            if (File.Exists(bundled))
+                vm.Icon = new BitmapImage(new Uri(bundled)) { DecodePixelWidth = 96 };
+            if (vm.Icon != null)
+                return;
         }
         string source = vm.IconSource;
         if (source.Length == 0 && vm.Programs.Length > 0)

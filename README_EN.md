@@ -101,8 +101,8 @@ The release package is not code-signed, so new files have no reputation with Win
 
 ## Notes and known limitations
 
-- **Fonts**: for MiSans licensing reasons this fork does not bundle the MiSans font files. Without them the UI falls back to **Segoe UI Variable** and the system Chinese font, so the look differs slightly from the upstream screenshots.
-- **Third-party app icons**: trademarked icons of third-party apps (WeChat, QQ, Feishu, Spotify and others; upstream's `assets/apps/*.png`) are not included in this fork, so apps that are not installed show no brand icon in the Settings notification-sources / now-playing lists.
+- **Fonts**: for MiSans licensing reasons the source repository does not carry the MiSans font files (kept out of Git); the GitHub Release portable zip bundles the three unmodified MiSans weights (as upstream does; credited on the Settings About page). Without them the UI falls back to **Segoe UI Variable** and the system Chinese font.
+- **Third-party app icons**: trademarked logos of third-party apps (WeChat, QQ, Feishu, Spotify and others; `assets/apps/*.png` belong to their owners) are included neither in the source repository nor in the Release portable zip; in the Settings notification-sources / now-playing lists an installed app's icon is read from the program itself, otherwise a generic fallback glyph is shown.
 - **Auto update**: `autoUpdate` is off by default so an update from the upstream repository cannot overwrite this fork's build. When enabled, updates are checked against this fork's Releases (`wudixgdawang112/atrium-glass`); verify the release package yourself before enabling it.
 - **Translations**: the new Turkish (tr) and Russian (ru) strings have not been reviewed by native speakers; corrections are welcome.
 - **Screenshots**: the images under `docs/images/` come from upstream v3.3.0 and still show the old name; no new Atrium Glass screenshots are available yet.

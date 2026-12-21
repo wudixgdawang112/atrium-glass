@@ -18,4 +18,6 @@ the apps' store listings, cropped to the tile, scaled to 256 px and cut to the G
 | applemusic.png | Apple Music | Microsoft Store 9PFHDD62MXS1 |
 
 The icons and the names are their owners' trademarks, shown only to identify each app. They are not
-covered by the project's MIT license. The application makes no image requests at runtime.
+covered by the project's MIT license. They are kept local only (ignored by Git) and are not bundled
+in the source tree or in the release package; without them a Settings row falls back to the icon of
+the installed program or to a glyph. The application makes no image requests at runtime.

@@ -43,6 +43,6 @@
 
 ### Known limitations
 
-- 不随附 MiSans 字体，缺少时回退至 Segoe UI Variable 与系统中文字体。
-- 不含第三方应用商标图标。
+- 源码仓库不含 MiSans 字体文件（不纳入 Git）；Release 便携包随附未经修改的 MiSans 三字重，缺少时回退至 Segoe UI Variable 与系统中文字体。
+- 不含第三方应用商标图标（源码与 Release 包均不含），列表行回退到程序图标或通用字形。
 - `autoUpdate` 默认关闭；更新检查地址指向本仓库（`wudixgdawang112/atrium-glass`）的 Releases。
