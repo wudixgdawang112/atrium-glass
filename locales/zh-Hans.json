@@ -1638,6 +1638,21 @@
   "Program file names (for example chrome.exe) whose windows keep Windows' plain title bar. Up to 64.": "这些程序的窗口保留 Windows 原生纯色标题栏，填写程序文件名（例如 chrome.exe），最多 64 个。",
   "Program name, e.g. chrome.exe": "程序名，例如 chrome.exe",
   "Program name": "程序名",
-  "Program to exclude from the window backdrop": "不添加窗口标题栏材质的程序"
+  "Program to exclude from the window backdrop": "不添加窗口标题栏材质的程序",
+  "Import desktop shortcuts": "导入桌面快捷方式",
+  "Import desktop shortcuts?": "导入桌面快捷方式？",
+  "Move to the Recycle Bin": "移到回收站",
+  "Move and hide system icons": "移到回收站并隐藏系统图标",
+  "Added to Launchpad": "已添加到启动台",
+  "Already in Launchpad": "启动台中已有此项",
+  "Moved to the Recycle Bin": "已移到回收站",
+  "No shortcuts found": "没有找到快捷方式",
+  "No .lnk or .url files on the desktop.": "桌面上没有 .lnk 或 .url 文件。",
+  "No shortcuts moved": "没有移动任何快捷方式",
+  "Moved %d shortcut": "已移动 %d 个快捷方式",
+  "Moved %d shortcuts": "已移动 %d 个快捷方式",
+  "Added: %d · Already in Launchpad: %d · Skipped: %d · Recycle Bin": "已添加：%d · 启动台中已有：%d · 已跳过：%d · 已移入回收站",
+  "Hidden system icons: %d": "隐藏系统图标：%d",
+  "Hidden system icons: %d (%d already hidden)": "隐藏系统图标：%d（其中 %d 个原本已隐藏）"
  }
 }

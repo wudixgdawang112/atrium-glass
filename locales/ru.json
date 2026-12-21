@@ -1636,6 +1636,21 @@
   "Program file names (for example chrome.exe) whose windows keep Windows' plain title bar. Up to 64.": "Имена файлов программ (например, chrome.exe), окна которых сохраняют стандартный заголовок Windows. До 64.",
   "Program name, e.g. chrome.exe": "Имя программы, например chrome.exe",
   "Program name": "Имя программы",
-  "Program to exclude from the window backdrop": "Программа, исключённая из фона заголовков"
+  "Program to exclude from the window backdrop": "Программа, исключённая из фона заголовков",
+  "Import desktop shortcuts": "Импортировать ярлыки с рабочего стола",
+  "Import desktop shortcuts?": "Импортировать ярлыки с рабочего стола?",
+  "Move to the Recycle Bin": "Переместить в корзину",
+  "Move and hide system icons": "Переместить и скрыть системные значки",
+  "Added to Launchpad": "Добавлено в «Запуск»",
+  "Already in Launchpad": "Уже есть в «Запуске»",
+  "Moved to the Recycle Bin": "Перемещено в корзину",
+  "No shortcuts found": "Ярлыки не найдены",
+  "No .lnk or .url files on the desktop.": "На рабочем столе нет файлов .lnk или .url.",
+  "No shortcuts moved": "Ни один ярлык не перемещён",
+  "Moved %d shortcut": "Перемещён %d ярлык",
+  "Moved %d shortcuts": "Перемещено ярлыков: %d",
+  "Added: %d · Already in Launchpad: %d · Skipped: %d · Recycle Bin": "Добавлено: %d · Уже в «Запуске»: %d · Пропущено: %d · Корзина",
+  "Hidden system icons: %d": "Скрыто системных значков: %d",
+  "Hidden system icons: %d (%d already hidden)": "Скрыто системных значков: %d (ещё %d уже были скрыты)"
  }
 }

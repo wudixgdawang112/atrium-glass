@@ -857,6 +857,20 @@
   "程序名": "Program name",
   "不添加窗口标题栏材质的程序": "Program to exclude from the window backdrop",
   "记住识别到的游戏": "Remember detected games",
-  "开启后，Atrium 识别到的游戏会自动加入台前调度的排除列表，之后台前调度不再收起它们的窗口。默认关闭：不会自动写入，误判的应用不会被永久排除。": "When on, games Atrium detects are added to Stage Manager's excluded apps automatically, so Stage Manager leaves them alone from then on. Off by default: nothing is added, so a misdetected app never stays excluded."
+  "开启后，Atrium 识别到的游戏会自动加入台前调度的排除列表，之后台前调度不再收起它们的窗口。默认关闭：不会自动写入，误判的应用不会被永久排除。": "When on, games Atrium detects are added to Stage Manager's excluded apps automatically, so Stage Manager leaves them alone from then on. Off by default: nothing is added, so a misdetected app never stays excluded.",
+  "导入桌面快捷方式": "Import desktop shortcuts",
+  "导入桌面快捷方式？": "Import desktop shortcuts?",
+  "移到回收站": "Move to the Recycle Bin",
+  "移到回收站并隐藏系统图标": "Move and hide system icons",
+  "已添加到启动台": "Added to Launchpad",
+  "启动台中已有此项": "Already in Launchpad",
+  "已移到回收站": "Moved to the Recycle Bin",
+  "没有找到快捷方式": "No shortcuts found",
+  "桌面上没有 .lnk 或 .url 文件。": "No .lnk or .url files on the desktop.",
+  "没有移动任何快捷方式": "No shortcuts moved",
+  "已移动 %d 个快捷方式": "Moved %d shortcuts",
+  "已添加：%d · 启动台中已有：%d · 已跳过：%d · 已移入回收站": "Added: %d · Already in Launchpad: %d · Skipped: %d · Recycle Bin",
+  "隐藏系统图标：%d": "Hidden system icons: %d",
+  "隐藏系统图标：%d（其中 %d 个原本已隐藏）": "Hidden system icons: %d (%d already hidden)"
  }
 }

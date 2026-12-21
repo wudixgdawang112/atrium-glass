@@ -782,7 +782,7 @@ std::wstring Bar::TooltipText(const std::wstring& key) const
         if (launchpadDropKind_ == desktop_shortcut::ShortcutDropKind::Add)
             return TrFormat(L"Add to %s", Tr(L"Launchpad"));
         if (launchpadDropKind_ == desktop_shortcut::ShortcutDropKind::Merge)
-            return std::wstring(Tr(L"Launchpad")) + L" \u00B7 Already in Launchpad";
+            return std::wstring(Tr(L"Launchpad")) + L" \u00B7 " + Tr(L"Already in Launchpad");
         return Tr(L"Launchpad");
     }
     if (key == kSpotlightKey)

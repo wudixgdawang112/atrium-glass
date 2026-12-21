@@ -1636,6 +1636,21 @@
   "Program file names (for example chrome.exe) whose windows keep Windows' plain title bar. Up to 64.": "Pencereleri Windows'un düz başlık çubuğunu koruyan program dosya adları (örneğin chrome.exe). En fazla 64.",
   "Program name, e.g. chrome.exe": "Program adı, örn. chrome.exe",
   "Program name": "Program adı",
-  "Program to exclude from the window backdrop": "Pencere arka planından hariç tutulacak program"
+  "Program to exclude from the window backdrop": "Pencere arka planından hariç tutulacak program",
+  "Import desktop shortcuts": "Masaüstü kısayollarını içe aktar",
+  "Import desktop shortcuts?": "Masaüstü kısayolları içe aktarılsın mı?",
+  "Move to the Recycle Bin": "Geri Dönüşüm Kutusu'na taşı",
+  "Move and hide system icons": "Taşı ve sistem simgelerini gizle",
+  "Added to Launchpad": "Launchpad'e eklendi",
+  "Already in Launchpad": "Zaten Launchpad'de",
+  "Moved to the Recycle Bin": "Geri Dönüşüm Kutusu'na taşındı",
+  "No shortcuts found": "Kısayol bulunamadı",
+  "No .lnk or .url files on the desktop.": "Masaüstünde .lnk veya .url dosyası yok.",
+  "No shortcuts moved": "Hiçbir kısayol taşınmadı",
+  "Moved %d shortcut": "%d kısayol taşındı",
+  "Moved %d shortcuts": "%d kısayol taşındı",
+  "Added: %d · Already in Launchpad: %d · Skipped: %d · Recycle Bin": "Eklenen: %d · Zaten Launchpad'de: %d · Atlanan: %d · Geri Dönüşüm Kutusu",
+  "Hidden system icons: %d": "Gizlenen sistem simgeleri: %d",
+  "Hidden system icons: %d (%d already hidden)": "Gizlenen sistem simgeleri: %d (%d zaten gizliydi)"
  }
 }

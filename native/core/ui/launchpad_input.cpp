@@ -508,7 +508,7 @@ void Launchpad::OpenBackgroundMenu(POINT screen)
     tipRect_ = {};
     surface_.Invalidate();
     std::vector<MenuEntry> entries = {
-        {Tr(L"Add app…"), 4}, {L"Import desktop shortcuts", 5}, {}, {Tr(L"New category"), 2}, {Tr(L"Reset default categories"), 3}};
+        {Tr(L"Add app…"), 4}, {Tr(L"Import desktop shortcuts"), 5}, {}, {Tr(L"New category"), 2}, {Tr(L"Reset default categories"), 3}};
     std::vector<std::wstring> hiddenIds;
     if (!layout_.hidden.empty()) {
         entries.push_back({});

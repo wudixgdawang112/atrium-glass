@@ -833,10 +833,10 @@ void Launchpad::ConfirmImportDesktopShortcuts(POINT screen)
     constexpr int kImportAndHide = 2;
     // The bar's destructive-action confirmation (an app's Force close): a header question, then the act or Cancel.
     std::vector<MenuEntry> entries = {
-        {L"Import desktop shortcuts?", 0, false, false, true},
+        {Tr(L"Import desktop shortcuts?"), 0, false, false, true},
         {},
-        {L"Move to the Recycle Bin", kImport},
-        {L"Move and hide system icons", kImportAndHide},
+        {Tr(L"Move to the Recycle Bin"), kImport},
+        {Tr(L"Move and hide system icons"), kImportAndHide},
         {Tr(L"Cancel"), 0},
     };
     menu->Open(

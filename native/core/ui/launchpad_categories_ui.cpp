@@ -304,7 +304,7 @@ void Launchpad::OpenCategoryMenu(int catIndex, POINT screen)
 
     if (catIndex < 0) {
         std::vector<MenuEntry> entries = {
-            {Tr(L"Add app…"), 3}, {L"Import desktop shortcuts", 4}, {}, {Tr(L"New category"), 1}, {Tr(L"Reset default categories"), 2}};
+            {Tr(L"Add app…"), 3}, {Tr(L"Import desktop shortcuts"), 4}, {}, {Tr(L"New category"), 1}, {Tr(L"Reset default categories"), 2}};
         menu->Open(
             std::move(entries), screen, MenuPlace::Below,
             [this, screen](int cmd) {

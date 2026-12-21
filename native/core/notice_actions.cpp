@@ -565,9 +565,8 @@ bool PostLaunchpadShortcutNotice(bool added, std::wstring_view undoToken)
     Notice notice;
     notice.source = L"atrium";
     notice.app = L"Atrium";
-    // Kept as raw text: the locale tables are frozen for this change, and localization checks scan Tr() keys.
-    notice.title = added ? L"Added to Launchpad" : L"Already in Launchpad";
-    notice.body = L"Moved to the Recycle Bin  \u00B7  Revert";
+    notice.title = added ? Tr(L"Added to Launchpad") : Tr(L"Already in Launchpad");
+    notice.body = std::wstring(Tr(L"Moved to the Recycle Bin")) + L"  \u00B7  " + Tr(L"Revert");
     notice.action = std::wstring(kLaunchpadUndoAction) + std::wstring(undoToken);
     notice.countUnread = false;
     return PostOwned(host, WM_NOTICE, 0, std::make_unique<Notice>(std::move(notice)));
@@ -580,23 +579,29 @@ NoticeText FormatLaunchpadImportNotice(size_t added, size_t existing, size_t ski
     const size_t moved = added + existing;
     std::wstring icons;
     if (hiddenSystemIcons) {
-        icons = L" \u00B7 Hidden system icons: " + std::to_wstring(*hiddenSystemIcons);
         if (alreadyHiddenSystemIcons > 0)
-            icons += L" (" + std::to_wstring(alreadyHiddenSystemIcons) + L" already hidden)";
+            icons =
+                std::wstring(L" \u00B7 ") + TrFormat(L"Hidden system icons: %d (%d already hidden)", int(*hiddenSystemIcons), int(alreadyHiddenSystemIcons));
+        else
+            icons = std::wstring(L" \u00B7 ") + TrFormat(L"Hidden system icons: %d", int(*hiddenSystemIcons));
     }
     if (moved == 0 && skipped == 0) {
-        text.title = L"No shortcuts found";
-        text.body = L"No .lnk or .url files on the desktop." + icons;
+        text.title = Tr(L"No shortcuts found");
+        text.body = std::wstring(Tr(L"No .lnk or .url files on the desktop.")) + icons;
         if (canUndo)
-            text.body += L" \u00B7 Revert";
+            text.body += std::wstring(L" \u00B7 ") + Tr(L"Revert");
         return text;
     }
     // Kept short: the card's icon layout leaves the title about 147 DIP beside the timestamp.
-    text.title = moved == 0 ? L"No shortcuts moved" : L"Moved " + std::to_wstring(moved) + (moved == 1 ? L" shortcut" : L" shortcuts");
-    text.body = L"Added: " + std::to_wstring(added) + L" \u00B7 Already in Launchpad: " + std::to_wstring(existing) + L" \u00B7 Skipped: " +
-                std::to_wstring(skipped) + L" \u00B7 Recycle Bin" + icons;
+    if (moved == 0)
+        text.title = Tr(L"No shortcuts moved");
+    else if (moved == 1)
+        text.title = TrFormat(L"Moved %d shortcut", 1);
+    else
+        text.title = TrFormat(L"Moved %d shortcuts", int(moved));
+    text.body = TrFormat(L"Added: %d \u00B7 Already in Launchpad: %d \u00B7 Skipped: %d \u00B7 Recycle Bin", int(added), int(existing), int(skipped)) + icons;
     if (canUndo)
-        text.body += L" \u00B7 Revert";
+        text.body += std::wstring(L" \u00B7 ") + Tr(L"Revert");
     return text;
 }
 
@@ -610,7 +615,6 @@ bool PostLaunchpadImportNotice(size_t added, size_t existing, size_t skipped, st
     Notice notice;
     notice.source = L"atrium";
     notice.app = L"Atrium";
-    // Kept as raw text: the locale tables are frozen for this change, and localization checks scan Tr() keys.
     notice.title = text.title;
     notice.body = text.body;
     if (!undoToken.empty())
