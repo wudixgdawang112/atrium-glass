@@ -48,6 +48,7 @@ The main changes in Atrium Glass v4.0.0 relative to upstream v3.3.0:
 - **Game protection**: new "Remember detected games" switch (off by default).
 - **Launchpad desktop-shortcut import**: drag `.lnk` / `.url` shortcuts from the desktop onto the taskbar Launchpad icon (append) or onto the open Launchpad panel (placed where dropped); the right-click "Import desktop shortcuts" menu offers "Move to the Recycle Bin" and "Move to the Recycle Bin and hide system icons", with undo on the notification card.
 - **Localization**: Simplified Chinese, Turkish (tr) and Russian (ru) strings for the new UI text.
+- **New name and icon**: the product is renamed Atrium Glass (main executable `AtriumGlass.exe`); the app icon was redrawn — the "A" keeps the upstream geometry and colours on a newly drawn glass tile.
 
 ### Improved
 
@@ -67,6 +68,20 @@ The main changes in Atrium Glass v4.0.0 relative to upstream v3.3.0:
 - **Idle polling backoff**: about 62 polls/s → 4 polls/s.
 - **Panel capture cropping**: panel backup frames and secondary-screen capture now copy only the panel rectangle, saving about 94% of the bandwidth in a 4K drag.
 - **VRAM**: dedicated VRAM use 147.7 MB → 128.1 MB.
+
+## How this fork was made
+
+The fork's changes were driven by the **repository maintainer**, who set the requirements, tried each change on real hardware and made the final calls. Most of the implementation was carried out by an AI agent:
+
+- **Agent**: the main agent of MiniMax Code (MCode) desktop (routing name `mavis`), which also dispatched several sub-tasks for code changes, documentation, the icon redraw and verification.
+- **Model**: `deepseek-flash`.
+- **Split of work**: requirements, product judgement and final verification by the maintainer; code changes, tests, UI copy and documentation, the hand-drawn SVG icon and derived icon assets by the MCode agent under the maintainer's direction.
+
+Every change went through automated tests and hands-on verification, but this fork is not an official upstream release and the upstream authors do not endorse it. Most changes were written by AI and may still have uncovered issues; use it with that in mind and back up important data.
+
+**Tested on**: Windows 11 build 26300, 2560×1440 at 125% scaling, HDR, RTX 5070 Ti hybrid graphics. 807 native unit tests pass (1 skipped by design), together with settings-contract, localisation and lint checks; Settings, Launchpad, notifications, game protection and taskbar auto-hide changes were verified with real mouse and UI interaction. Other Windows versions and hardware have not been comprehensively tested.
+
+**Feedback**: open an [Issue](https://github.com/wudixgdawang112/atrium-glass/issues) for bugs and suggestions (include your Windows build and `%LOCALAPPDATA%\Atrium\logs\core.log` if possible); report security problems privately as described in [SECURITY.md](SECURITY.md), not in a public issue.
 
 ## Installation
 

@@ -6,6 +6,8 @@
 
 首个独立发布版本，基于 Atrium Desktop v3.3.0（MIT）。产品显示名改为 Atrium Glass，主程序由 `Atrium.exe` 改为 `AtriumGlass.exe`，版本号自 v4.0.0 起独立编号。
 
+本版本的开发由仓库维护者提出需求、真机验收并做最终决定，实现（代码、测试、文档、图标绘制）由 MiniMax Code 桌面端 Agent（路由名 `mavis`）在 `deepseek-flash` 模型驱动下完成。
+
 ### Added
 
 - 第三种玻璃材质「透明玻璃」：薄、锐利，零模糊、零色散，三种预设里最省性能。
