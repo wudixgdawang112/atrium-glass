@@ -1651,8 +1651,8 @@
   "No shortcuts moved": "没有移动任何快捷方式",
   "Moved %d shortcut": "已移动 %d 个快捷方式",
   "Moved %d shortcuts": "已移动 %d 个快捷方式",
-  "Added: %d · Already in Launchpad: %d · Skipped: %d · Recycle Bin": "已添加：%d · 启动台中已有：%d · 已跳过：%d · 已移入回收站",
+  "Added %d · Existing %d · Skipped %d": "已添加 %d · 已有 %d · 跳过 %d",
   "Hidden system icons: %d": "隐藏系统图标：%d",
-  "Hidden system icons: %d (%d already hidden)": "隐藏系统图标：%d（其中 %d 个原本已隐藏）"
+  "System icons: %d new (%d already hidden)": "新隐藏系统图标：%d（另有 %d 个原本已隐藏）"
  }
 }

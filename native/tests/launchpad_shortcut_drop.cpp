@@ -976,24 +976,27 @@ TEST(LaunchpadShortcutDrop, BulkImportNoticeText)
 {
     const NoticeText full = FormatLaunchpadImportNotice(5, 2, 1, true);
     EXPECT_EQ(full.title, L"Moved 7 shortcuts");
-    EXPECT_NE(full.body.find(L"Added: 5"), std::wstring::npos);
-    EXPECT_NE(full.body.find(L"Already in Launchpad: 2"), std::wstring::npos);
-    EXPECT_NE(full.body.find(L"Skipped: 1"), std::wstring::npos);
-    EXPECT_NE(full.body.find(L"Recycle Bin"), std::wstring::npos);
-    EXPECT_NE(full.body.find(L"Revert"), std::wstring::npos);
+    EXPECT_EQ(full.body, L"Added 5 \u00B7 Existing 2 \u00B7 Skipped 1 \u00B7 Revert");
+    EXPECT_EQ(full.body.find(L"Recycle Bin"), std::wstring::npos) << "the two-line body keeps room for the undo hint";
 
     const NoticeText one = FormatLaunchpadImportNotice(1, 0, 0, true);
     EXPECT_EQ(one.title, L"Moved 1 shortcut");
-    EXPECT_NE(one.body.find(L"Revert"), std::wstring::npos);
+    EXPECT_EQ(one.body, L"Added 1 \u00B7 Existing 0 \u00B7 Skipped 0 \u00B7 Revert");
 
     const NoticeText none = FormatLaunchpadImportNotice(0, 0, 2, false);
     EXPECT_EQ(none.title, L"No shortcuts moved");
-    EXPECT_NE(none.body.find(L"Skipped: 2"), std::wstring::npos);
+    EXPECT_EQ(none.body, L"Added 0 \u00B7 Existing 0 \u00B7 Skipped 2");
     EXPECT_EQ(none.body.find(L"Revert"), std::wstring::npos) << "no undo hint when nothing can be restored";
 
     const NoticeText empty = FormatLaunchpadImportNotice(0, 0, 0, false);
     EXPECT_EQ(empty.title, L"No shortcuts found");
     EXPECT_NE(empty.body.find(L".lnk"), std::wstring::npos);
+
+    // The widest body the card's two lines must hold: two-digit counts, the hidden icons with the
+    // already-hidden count, and the undo hint.
+    const NoticeText widest = FormatLaunchpadImportNotice(12, 12, 12, true, 12, 12);
+    EXPECT_EQ(widest.body, L"Added 12 \u00B7 Existing 12 \u00B7 Skipped 12 \u00B7 System icons: 12 new (12 already hidden) \u00B7 Revert");
+    EXPECT_LE(widest.body.size(), 90u) << "the card shows two lines of body; longer text hides the undo hint";
 }
 
 TEST(LaunchpadShortcutDrop, UndoManifestRoundTripRestoresThroughHelper)

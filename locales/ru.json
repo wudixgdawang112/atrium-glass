@@ -1649,8 +1649,8 @@
   "No shortcuts moved": "Ни один ярлык не перемещён",
   "Moved %d shortcut": "Перемещён %d ярлык",
   "Moved %d shortcuts": "Перемещено ярлыков: %d",
-  "Added: %d · Already in Launchpad: %d · Skipped: %d · Recycle Bin": "Добавлено: %d · Уже в «Запуске»: %d · Пропущено: %d · Корзина",
+  "Added %d · Existing %d · Skipped %d": "Добавлено %d · Уже есть %d · Пропущено %d",
   "Hidden system icons: %d": "Скрыто системных значков: %d",
-  "Hidden system icons: %d (%d already hidden)": "Скрыто системных значков: %d (из них %d уже были скрыты)"
+  "System icons: %d new (%d already hidden)": "Значки: новых %d, уже скрыто %d"
  }
 }

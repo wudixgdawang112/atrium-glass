@@ -200,6 +200,12 @@ std::vector<std::pair<size_t, POINT>> PackedPlaces(const std::vector<POINT>& ico
     return moves;
 }
 
+AutoArrangePass PlanAutoArrangePass(bool arranging, bool autoArrange)
+{
+    const bool on = arranging && autoArrange;
+    return {on, on};
+}
+
 namespace {
 
 // While Atrium arranges: `area`'s icons in order (the desktop's sort order, else where they are),
@@ -325,15 +331,20 @@ void DesktopIconAvoider::Pass(const std::vector<RECT>& blocked, bool resort)
     if (arranging_ && resort && !autoArrange)
         autoArrange = SUCCEEDED(view->SetCurrentFolderFlags(FWF_AUTOARRANGE, FWF_AUTOARRANGE)); // the desktop sorts them once more
     POINT spacing{};
-    if (FAILED(view->GetSpacing(&spacing)) || spacing.x <= 0 || spacing.y <= 0)
-        return;
+    const bool spaced = SUCCEEDED(view->GetSpacing(&spacing)) && spacing.x > 0 && spacing.y > 0;
     // Arranged by the desktop just now: its view order is its sort order. Otherwise the order is where
     // they are (column by column), as AvoidingPlaces and the packing read it.
-    const bool sorted = arranging_ && autoArrange;
+    const AutoArrangePass pass = PlanAutoArrangePass(arranging_, autoArrange);
     winrt::com_ptr<IEnumIDList> items;
-    if (FAILED(view->Items(SVGIO_ALLVIEW | (sorted ? SVGIO_FLAG_VIEWORDER : 0), IID_PPV_ARGS(items.put()))) || !items)
+    const HRESULT itemsHr = spaced ? view->Items(SVGIO_ALLVIEW | (pass.sorted ? SVGIO_FLAG_VIEWORDER : 0), IID_PPV_ARGS(items.put())) : E_FAIL;
+    // Auto arrange goes back off before every return from here: an empty desktop fails Items() with
+    // ERROR_NOT_FOUND, and returning there would leave auto arrange in the desktop's hands (it takes its
+    // icons back at once, and every recheck would fail the same way). The enumeration above still runs
+    // while auto arrange is on, so the view order is the desktop's sort order; switching it off now moves
+    // no icon.
+    if (pass.turnOff && FAILED(view->SetCurrentFolderFlags(FWF_AUTOARRANGE, 0)))
         return;
-    if (arranging_ && autoArrange && FAILED(view->SetCurrentFolderFlags(FWF_AUTOARRANGE, 0)))
+    if (!spaced || FAILED(itemsHr) || !items)
         return;
     // The view's positions are its window's client coordinates.
     POINT client{};
@@ -357,7 +368,7 @@ void DesktopIconAvoider::Pass(const std::vector<RECT>& blocked, bool resort)
         IconGrid grid;
         if (!InferIconGrid(places, SIZE{spacing.x, spacing.y}, mi.rcWork, grid))
             continue;
-        const auto moves = arranging_ ? ArrangedPlaces(places, grid, strip, mi.rcWork, sorted) : AvoidingPlaces(places, grid, strip);
+        const auto moves = arranging_ ? ArrangedPlaces(places, grid, strip, mi.rcWork, pass.sorted) : AvoidingPlaces(places, grid, strip);
         for (const auto& [i, place] : moves) {
             moved.push_back(pidls[i].pidl);
             to.push_back({place.x - client.x, place.y - client.y});

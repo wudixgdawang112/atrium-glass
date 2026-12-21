@@ -283,7 +283,7 @@ TEST(DesktopSystemIcons, ImportWithHideUndoesShortcutsAndSystemIconsTogether)
 
     const NoticeText text = FormatLaunchpadImportNotice(outcome.added, outcome.existing, outcome.skipped, !outcome.undoToken.empty(), outcome.hiddenSystemIcons,
                                                         outcome.alreadyHiddenSystemIcons);
-    EXPECT_NE(text.body.find(L"Hidden system icons: 1 (4 already hidden)"), std::wstring::npos);
+    EXPECT_NE(text.body.find(L"System icons: 1 new (4 already hidden)"), std::wstring::npos);
     EXPECT_NE(text.body.find(L"Revert"), std::wstring::npos);
 
     ASSERT_TRUE(desktop_shortcut::UndoByToken(outcome.undoToken)) << "one Revert restores the shortcuts and the system icons";
@@ -325,10 +325,10 @@ TEST(DesktopSystemIcons, ImportOnlyLeavesSystemIconsAlone)
 TEST(DesktopSystemIcons, ImportNoticeNamesHiddenSystemIcons)
 {
     const NoticeText plain = FormatLaunchpadImportNotice(2, 1, 0, true);
-    EXPECT_EQ(plain.body.find(L"Hidden system icons"), std::wstring::npos) << "the import-only action keeps its wording";
+    EXPECT_EQ(plain.body.find(L"System icons"), std::wstring::npos) << "the import-only action keeps its wording";
 
     const NoticeText linked = FormatLaunchpadImportNotice(2, 1, 0, true, 1, 4);
-    EXPECT_NE(linked.body.find(L"Hidden system icons: 1 (4 already hidden)"), std::wstring::npos);
+    EXPECT_NE(linked.body.find(L"System icons: 1 new (4 already hidden)"), std::wstring::npos);
     EXPECT_NE(linked.body.find(L"Revert"), std::wstring::npos);
 
     const NoticeText five = FormatLaunchpadImportNotice(0, 0, 0, true, 5, 0);
@@ -338,7 +338,7 @@ TEST(DesktopSystemIcons, ImportNoticeNamesHiddenSystemIcons)
     EXPECT_NE(five.body.find(L"Revert"), std::wstring::npos);
 
     const NoticeText noUndo = FormatLaunchpadImportNotice(0, 0, 0, false, 0, 5);
-    EXPECT_NE(noUndo.body.find(L"Hidden system icons: 0 (5 already hidden)"), std::wstring::npos);
+    EXPECT_NE(noUndo.body.find(L"System icons: 0 new (5 already hidden)"), std::wstring::npos);
     EXPECT_EQ(noUndo.body.find(L"Revert"), std::wstring::npos);
 }
 

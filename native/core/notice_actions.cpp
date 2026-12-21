@@ -580,8 +580,7 @@ NoticeText FormatLaunchpadImportNotice(size_t added, size_t existing, size_t ski
     std::wstring icons;
     if (hiddenSystemIcons) {
         if (alreadyHiddenSystemIcons > 0)
-            icons =
-                std::wstring(L" \u00B7 ") + TrFormat(L"Hidden system icons: %d (%d already hidden)", int(*hiddenSystemIcons), int(alreadyHiddenSystemIcons));
+            icons = std::wstring(L" \u00B7 ") + TrFormat(L"System icons: %d new (%d already hidden)", int(*hiddenSystemIcons), int(alreadyHiddenSystemIcons));
         else
             icons = std::wstring(L" \u00B7 ") + TrFormat(L"Hidden system icons: %d", int(*hiddenSystemIcons));
     }
@@ -599,7 +598,8 @@ NoticeText FormatLaunchpadImportNotice(size_t added, size_t existing, size_t ski
         text.title = TrFormat(L"Moved %d shortcut", 1);
     else
         text.title = TrFormat(L"Moved %d shortcuts", int(moved));
-    text.body = TrFormat(L"Added: %d \u00B7 Already in Launchpad: %d \u00B7 Skipped: %d \u00B7 Recycle Bin", int(added), int(existing), int(skipped)) + icons;
+    // Kept short: the icon banner leaves the body two lines, so the undo hint at the end stays visible.
+    text.body = TrFormat(L"Added %d \u00B7 Existing %d \u00B7 Skipped %d", int(added), int(existing), int(skipped)) + icons;
     if (canUndo)
         text.body += std::wstring(L" \u00B7 ") + Tr(L"Revert");
     return text;

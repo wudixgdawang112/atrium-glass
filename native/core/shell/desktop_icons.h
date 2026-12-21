@@ -50,6 +50,18 @@ std::vector<std::pair<size_t, POINT>> AvoidingPlaces(const std::vector<POINT>& i
 std::vector<std::pair<size_t, POINT>> PackedPlaces(const std::vector<POINT>& icons, const std::vector<size_t>& order, const IconGrid& grid,
                                                    const RECT& blocked);
 
+// What one pass does with the desktop's auto arrange: `sorted` reads the icons in the view's order
+// (the desktop's sort order, while auto arrange is still on); `turnOff` switches auto arrange off
+// again before the pass returns. Turning it off depends only on Atrium arranging and auto arrange
+// being on, never on there being icons to read: an empty desktop fails Items() with
+// ERROR_NOT_FOUND, and that return must not leave auto arrange in the desktop's hands.
+struct AutoArrangePass {
+    bool sorted = false;
+    bool turnOff = false;
+};
+
+AutoArrangePass PlanAutoArrangePass(bool arranging, bool autoArrange);
+
 class DesktopIconAvoider {
 public:
     DesktopIconAvoider();

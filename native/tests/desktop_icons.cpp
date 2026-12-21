@@ -127,3 +127,20 @@ TEST(DesktopIconsTest, NothingMovesWhenTheDesktopIsFull)
     ASSERT_EQ(moves.size(), 1u);
     EXPECT_TRUE(Same(MovedTo(moves, 1), POINT{100, 0})) << "with room, it moves";
 }
+
+TEST(DesktopIconsTest, AutoArrangeIsTurnedOffEvenWhenTheDesktopHasNoIcons)
+{
+    // An empty desktop cannot enumerate its icons (Items fails with ERROR_NOT_FOUND): the pass must
+    // still read in view order while auto arrange is on and turn auto arrange off before returning.
+    const AutoArrangePass on = PlanAutoArrangePass(true, true);
+    EXPECT_TRUE(on.sorted) << "the view order is the desktop's sort order while auto arrange is on";
+    EXPECT_TRUE(on.turnOff) << "an empty desktop must not leave auto arrange to the desktop";
+
+    const AutoArrangePass notOn = PlanAutoArrangePass(true, false);
+    EXPECT_FALSE(notOn.sorted);
+    EXPECT_FALSE(notOn.turnOff) << "no auto arrange is on to turn off";
+
+    const AutoArrangePass desktopOnly = PlanAutoArrangePass(false, true);
+    EXPECT_FALSE(desktopOnly.sorted) << "Atrium is not arranging: the desktop keeps its own auto arrange";
+    EXPECT_FALSE(desktopOnly.turnOff);
+}
