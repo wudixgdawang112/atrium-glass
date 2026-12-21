@@ -13,9 +13,11 @@ Third-party components and assets
 
 1. Atrium Desktop (upstream) — MIT License
    Copyright (c) 2026 wynter-yaxley and Atrium Desktop contributors
-   Source code, documentation and the documentation images under
-   docs/images/ come from the upstream project and are used under its
-   MIT License.
+   Source code and documentation come from the upstream project and are
+   used under its MIT License. The images under docs/images/ come from
+   the upstream project, except docs/images/readme/atrium-glass-*.jpg,
+   which are screenshots of this fork (showing the bundled background
+   photographs, see item 3).
 
 2. Tabler Icons — MIT License
    Copyright (c) 2020-2026 Pawel Kuna

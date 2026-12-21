@@ -26,7 +26,7 @@ Atrium Glass is a fork of [Atrium Desktop](https://github.com/wynter-yaxley/atri
 - **Same habits**: pinning apps, switching windows, right-click menus and dropping files on icons work as they do in Windows.
 - **One glass**: bars, panels, menus, notifications and widgets share one material that reflects the desktop behind them in real time.
 - **No injection, no system files changed**; when you quit, Windows' own taskbar comes back as usual.
-- For the full feature description, screenshots and design rules, see the upstream documentation under [Upstream documentation and further reading](#upstream-documentation-and-further-reading).
+- For the full feature description and design rules, see the upstream documentation under [Upstream documentation and further reading](#upstream-documentation-and-further-reading).
 
 ## Relationship to upstream
 
@@ -105,16 +105,20 @@ The release package is not code-signed, so new files have no reputation with Win
 - **Third-party app icons**: trademarked logos of third-party apps (WeChat, QQ, Feishu, Spotify and others; `assets/apps/*.png` belong to their owners) are included neither in the source repository nor in the Release portable zip; in the Settings notification-sources / now-playing lists an installed app's icon is read from the program itself, otherwise a generic fallback glyph is shown.
 - **Auto update**: `autoUpdate` is off by default so an update from the upstream repository cannot overwrite this fork's build. When enabled, updates are checked against this fork's Releases (`wudixgdawang112/atrium-glass`); verify the release package yourself before enabling it.
 - **Translations**: the new Turkish (tr) and Russian (ru) strings have not been reviewed by native speakers; corrections are welcome.
-- **Screenshots**: the images under `docs/images/` come from upstream v3.3.0 and still show the old name; no new Atrium Glass screenshots are available yet.
+- **Screenshots**: the README preview shows real Atrium Glass 4.0.0 captures; the other images under `docs/` are still the upstream documentation originals.
 - For other known limits (remote-control/recording compatibility, hybrid-GPU fallback and so on), see [docs/FAQ_EN.md](docs/FAQ_EN.md).
 
-### Preview (from upstream)
+### Preview
 
 <p align="center">
-  <img src="docs/images/readme/hero.jpg" alt="Upstream Atrium Desktop v3.3.0 interface (old name)" width="100%">
+  <img src="docs/images/readme/atrium-glass-desktop.jpg" alt="Atrium Glass 4.0.0: desktop with the liquid-glass dock" width="100%">
 </p>
 
-<sub>The image above is from the upstream v3.3.0 README and still shows the old name "Atrium Desktop"; it only gives a general impression of the look. Atrium Glass has no new screenshots yet.</sub>
+<p align="center">
+  <img src="docs/images/readme/atrium-glass-launchpad.jpg" alt="Atrium Glass 4.0.0: Launchpad" width="100%">
+</p>
+
+<sub>Real Atrium Glass 4.0.0 captures on Windows 11 (2560x1440 at 125% scaling). The preview background photo is the bundled one under assets/backgrounds (Martin Martz, Unsplash License).</sub>
 
 ## Upstream documentation and further reading
 

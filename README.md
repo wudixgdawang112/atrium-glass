@@ -26,7 +26,7 @@ Atrium Glass 是 [Atrium Desktop](https://github.com/wynter-yaxley/atrium-deskto
 - **用法不变**：固定应用、切换窗口、右键菜单、把文件拖到图标上打开，都和 Windows 一样。
 - **同一块玻璃**：栏、面板、菜单、通知和小组件共用一种材质，实时映出背后的桌面。
 - **不注入系统进程、不改系统文件**；退出后 Windows 自己的任务栏照常回来。
-- 完整的功能说明、界面截图与设计规范仍以上游为准，见[上游文档与延伸阅读](#上游文档与延伸阅读)。
+- 完整的功能说明与设计规范仍以上游为准，见[上游文档与延伸阅读](#上游文档与延伸阅读)。
 
 ## 与上游的关系
 
@@ -105,16 +105,20 @@ Atrium Glass 的二次开发由**仓库维护者**提出需求、在真机上逐
 - **第三方应用图标**：不含微信、QQ、飞书、Spotify 等第三方应用的商标图标（`assets/apps/*.png` 属各公司商标，源码仓库和 Release 便携包都不包含）；设置中心「通知来源 / 正在播放」列表里，已安装的应用从程序本身取图标，找不到程序时显示通用回退字形。
 - **自动更新**：`autoUpdate` 默认关闭，避免从上游仓库拉取更新覆盖本 fork 的构建。开启后将从本仓库 `wudixgdawang112/atrium-glass` 的 Releases 检查更新；开启前请确认发布包来源并自行验证。
 - **翻译**：新增的土耳其语（tr）与俄语（ru）文案尚未经母语者审校，欢迎反馈修正。
-- **截图**：`docs/images/` 下的截图与配图来自上游 v3.3.0，画面中仍显示旧名称，尚未更新为 Atrium Glass 的新截图。
+- **截图**：README 的界面预览为 Atrium Glass 4.0.0 实机截图；`docs/` 其余配图仍沿用上游文档原图。
 - 其它已知限制（远程控制/录屏兼容、双显卡回退等）同 [docs/FAQ.md](docs/FAQ.md)。
 
-### 界面预览（来自上游）
+### 界面预览
 
 <p align="center">
-  <img src="docs/images/readme/hero.jpg" alt="上游 Atrium Desktop v3.3.0 界面（旧名称）" width="100%">
+  <img src="docs/images/readme/atrium-glass-desktop.jpg" alt="Atrium Glass 4.0.0：桌面与液态玻璃任务栏" width="100%">
 </p>
 
-<sub>上图来自上游 v3.3.0 的 README，界面中仍为旧名称「Atrium Desktop」，仅用于展示大致观感；Atrium Glass 暂无新截图。</sub>
+<p align="center">
+  <img src="docs/images/readme/atrium-glass-launchpad.jpg" alt="Atrium Glass 4.0.0：启动台" width="100%">
+</p>
+
+<sub>以上为 Atrium Glass 4.0.0 在 Windows 11（2560×1440，125% 缩放）下的实机截图；预览背景照片为随包内置的 assets/backgrounds 图片（Martin Martz，Unsplash License）。</sub>
 
 ## 上游文档与延伸阅读
 
