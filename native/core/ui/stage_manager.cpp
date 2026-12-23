@@ -179,7 +179,11 @@ void StageManager::SetSuspended(bool suspended)
     if (suspended == suspended_)
         return;
     if (suspended) {
-        StageDisplaySavedState saved = enabled_ ? ExportState() : StageDisplaySavedState{};
+        // Freeze the stage in memory instead of releasing it: the windows it put away stay
+        // minimized (Windows' own state), with the strip, its pictures and the stage selection
+        // waiting for the resume. Restoring them here (as turning Stage Manager off does) would
+        // spread them over the desktop while a game pauses Atrium, and the resume would then
+        // minimize them again in plain sight.
         suspended_ = true;
         for (UINT_PTR id : {kWatchTimer, kDownTimer, kRaiseTimer, kHideTimer, kSpringTimer})
             KillTimer(surface_.Hwnd(), id);
@@ -194,21 +198,36 @@ void StageManager::SetSuspended(bool suspended)
         lastDecision_ = {};
         OnStripDragLeave();
         CancelDrag();
-        RestoreAll();
+        // A window the user picked just before the pause comes up quietly; a flight into the strip
+        // is dropped — its window is already on its way down without an animation.
+        for (Flight& f : flights_)
+            if (!f.toStrip && !f.restored && IsWindow(f.window)) {
+                SetTransitions(f.window, true);
+                ShowQuietly(f.window);
+            }
+        flights_.clear();
+        flight_.Hide(false);
+        // Windows still waiting for their picture had not been sent down yet: do it now, without
+        // an animation, so nothing stays behind on the desktop while paused.
+        const ULONGLONG now = GetTickCount64();
+        for (auto& [h, p] : parked_)
+            if (!p.down && IsWindow(h)) {
+                p.down = true;
+                p.since = now;
+                ShowWindowAsync(h, SW_SHOWMINNOACTIVE);
+            }
         surface_.Hide(false);
         minIntercept_.SetActive(false);
-        suspendedState_ = std::move(saved);
+        Log(L"stage: suspended; %zu window(s) stay minimized", parked_.size());
         return;
     }
     suspended_ = false;
-    StageDisplaySavedState state = std::move(suspendedState_);
-    suspendedState_ = {};
     if (!enabled_ || !monitor_)
         return;
-    LoadState(state);
     Update(tasks_.Snapshot(true));
     SyncWatchTimer(GetTickCount64());
     minIntercept_.SetActive(Active() && minimizeToStrip_);
+    Log(L"stage: resumed; %zu window(s) still waiting", parked_.size());
 }
 
 void StageManager::SetEnabled(bool on)
@@ -624,8 +643,6 @@ void StageManager::NotifyStateChanged()
 
 StageDisplaySavedState StageManager::ExportState() const
 {
-    if (suspended_)
-        return suspendedState_;
     StageDisplaySavedState state;
     for (HWND h : ParkedInOrder())
         state.parked.push_back({reinterpret_cast<uintptr_t>(h), parked_.at(h).key});

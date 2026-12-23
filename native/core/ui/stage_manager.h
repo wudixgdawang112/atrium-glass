@@ -12,7 +12,8 @@
 // its picture flies from where it was into its place in the strip; picked there, the picture flies
 // back and the window comes up under it as it lands. Which windows Atrium put away is kept in %LOCALAPPDATA%\Atrium\stage.json,
 // so that a restart picks them up again; turning Stage Manager off or quitting Atrium brings them
-// all back.
+// all back. Suspended (a game pauses Atrium), they stay minimized as they are and the strip waits
+// in memory: nothing comes back onto the desktop, and the resume does not minimize anything again.
 //
 // Only the selected desktop display is managed. Always shown, a window taking the stage over the
 // strip's place moves beside it (so that the strip stays out; stageAvoid off, it stays where it is); the strip steps aside while a window
@@ -372,7 +373,6 @@ private:
     winrt::com_ptr<IVirtualDesktopManager> desktops_; // the strip shows the current virtual desktop's windows
     bool enabled_ = false, suspended_ = false, onRight_ = false, autoHide_ = false, minimizeToStrip_ = false, dragMerge_ = true, closeButton_ = true,
          scrollWrap_ = true, avoid_ = true, notFullscreen_ = true;
-    StageDisplaySavedState suspendedState_;
     int closeHot_ = -1, closePressed_ = -1; // the card whose close button is under the pointer, pressed
     kit::States states_;
     BarEdge barEdge_ = BarEdge::Bottom;

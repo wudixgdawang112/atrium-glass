@@ -865,7 +865,6 @@ void StageManager::Unpark(const Set& keys, HWND front, bool activate, const std:
 
 void StageManager::RestoreAll()
 {
-    suspendedState_ = {};
     openIntent_.Cancel();
     buttonHold_ = {};
     lastDecision_ = {};
