@@ -1,6 +1,6 @@
 # Atrium Design Guidelines
 
-> Note: this document keeps the upstream Atrium Desktop terminology and document version (3.1, independent of product version 4.0.0); "Atrium" refers to **Atrium Glass**. Atrium Glass does not bundle the MiSans font files, so the UI font falls back to Segoe UI Variable and the system Chinese font as described below.
+> Note: this document keeps the upstream Atrium Desktop terminology and document version (3.1, independent of product version 4.0.1); "Atrium" refers to **Atrium Glass**. Atrium Glass does not bundle the MiSans font files, so the UI font falls back to Segoe UI Variable and the system Chinese font as described below.
 
 Version 3.1 · December 2026 · [简体中文](DESIGN.md)
 

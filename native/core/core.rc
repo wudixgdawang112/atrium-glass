@@ -6,8 +6,8 @@ LANGUAGE LANG_NEUTRAL, SUBLANG_NEUTRAL
 IDI_ATRIUM ICON "../../assets/atrium.ico"
 
 VS_VERSION_INFO VERSIONINFO
- FILEVERSION 4,0,0,0
- PRODUCTVERSION 4,0,0,0
+ FILEVERSION 4,0,1,0
+ PRODUCTVERSION 4,0,1,0
  FILEOS VOS_NT_WINDOWS32
  FILETYPE VFT_APP
 BEGIN
@@ -17,12 +17,12 @@ BEGIN
         BEGIN
             VALUE "CompanyName", "Atrium Glass contributors"
             VALUE "FileDescription", "Atrium Glass"
-            VALUE "FileVersion", "4.0.0"
+            VALUE "FileVersion", "4.0.1"
             VALUE "InternalName", "AtriumGlass"
             VALUE "LegalCopyright", "MIT License"
             VALUE "OriginalFilename", "AtriumGlass.exe"
             VALUE "ProductName", "Atrium Glass"
-            VALUE "ProductVersion", "4.0.0"
+            VALUE "ProductVersion", "4.0.1"
         END
     END
     BLOCK "VarFileInfo"

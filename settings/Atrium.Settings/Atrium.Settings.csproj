@@ -24,7 +24,7 @@
     <DefineConstants Condition="'$(AtriumDevelopment)' == 'true'">$(DefineConstants);ATRIUM_DEVELOPMENT</DefineConstants>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>..\..\assets\atrium.ico</ApplicationIcon>
-    <Version>4.0.0</Version>
+    <Version>4.0.1</Version>
     <Product>Atrium Glass</Product>
     <Copyright>MIT License</Copyright>
     <SatelliteResourceLanguages>zh-Hans;en;ru;tr</SatelliteResourceLanguages>

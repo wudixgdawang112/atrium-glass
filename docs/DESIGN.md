@@ -1,6 +1,6 @@
 # Atrium 设计规范
 
-> 说明：本文档沿用上游 Atrium Desktop 的术语与文档版本号（3.1，与产品版本 4.0.0 无关），文中「Atrium」均指 **Atrium Glass**。Atrium Glass 不随附 MiSans 字体文件，界面字体按本文规则回退到 Segoe UI Variable 与系统中文字体。
+> 说明：本文档沿用上游 Atrium Desktop 的术语与文档版本号（3.1，与产品版本 4.0.1 无关），文中「Atrium」均指 **Atrium Glass**。Atrium Glass 不随附 MiSans 字体文件，界面字体按本文规则回退到 Segoe UI Variable 与系统中文字体。
 
 版本 3.1 · 2026 年 12 月 · [English](DESIGN_EN.md)
 

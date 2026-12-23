@@ -14,7 +14,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-4.0.0-3a3a3c?style=flat-square&labelColor=1d1d1f" alt="version 4.0.0">
+  <img src="https://img.shields.io/badge/version-4.0.1-3a3a3c?style=flat-square&labelColor=1d1d1f" alt="version 4.0.1">
   <img src="https://img.shields.io/badge/Windows-11-3a3a3c?style=flat-square&labelColor=1d1d1f" alt="Windows 11">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-3a3a3c?style=flat-square&labelColor=1d1d1f" alt="MIT license"></a>
 </p>
@@ -62,6 +62,7 @@ Atrium Glass 是 [Atrium Desktop](https://github.com/wynter-yaxley/atrium-deskto
 - 修复桌面开启「自动排列图标」时启动台条目的避让问题。
 - 修复反复暂停 / 恢复游戏保护造成的约 15 MB 显存泄漏（含远程控制兼容模式）。
 - 修复退出后系统任务栏自动隐藏状态残留的问题。
+- 修复进入或退出全屏游戏（Atrium 暂停运行）时，台前调度收纳的后台窗口被全部还原铺到桌面的问题：暂停期间它们保持最小化，恢复后也不会再出现最小化过程，收纳分组与台上的窗口保持不变。
 
 ### 性能
 

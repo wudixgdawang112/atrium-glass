@@ -2,6 +2,16 @@
 
 本文件记录 Atrium Glass（基于 Atrium Desktop 的 fork）相对上游的改动。上游历史与更早版本见 [atrium-desktop releases](https://github.com/wynter-yaxley/atrium-desktop/releases)。
 
+## 4.0.1 (Atrium Glass)
+
+### Fixed
+
+- 台前调度：进入或退出全屏游戏（Atrium 暂停运行）时，先前被收纳的后台窗口会被全部还原并铺到桌面；现在暂停期间它们保持最小化，恢复运行后也不会再出现一次最小化过程，收纳分组与台上的窗口保持不变。
+
+### Docs
+
+- README 界面预览更换为 Atrium Glass 实机截图（桌面与任务栏、启动台），NOTICE 同步注明。
+
 ## 4.0.0 (Atrium Glass)
 
 首个独立发布版本，基于 Atrium Desktop v3.3.0（MIT）。产品显示名改为 Atrium Glass，主程序由 `Atrium.exe` 改为 `AtriumGlass.exe`，版本号自 v4.0.0 起独立编号。

@@ -14,7 +14,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-4.0.0-3a3a3c?style=flat-square&labelColor=1d1d1f" alt="version 4.0.0">
+  <img src="https://img.shields.io/badge/version-4.0.1-3a3a3c?style=flat-square&labelColor=1d1d1f" alt="version 4.0.1">
   <img src="https://img.shields.io/badge/Windows-11-3a3a3c?style=flat-square&labelColor=1d1d1f" alt="Windows 11">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-3a3a3c?style=flat-square&labelColor=1d1d1f" alt="MIT license"></a>
 </p>
@@ -62,6 +62,7 @@ The main changes in Atrium Glass v4.0.0 relative to upstream v3.3.0:
 - Launchpad entries and desktop icons could overlap when "Auto arrange icons" was enabled.
 - Repeatedly pausing and resuming game protection leaked about 15 MB of VRAM (including remote-control compatibility mode).
 - The taskbar auto-hide state could remain after exiting.
+- Entering or leaving a fullscreen game (when Atrium pauses) restored every background window Stage Manager had put away onto the desktop; they now stay minimized through the pause, return with no minimize animation and keep their groups and on-stage window.
 
 ### Performance
 
